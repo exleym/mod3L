@@ -65,6 +65,21 @@ production code: small reviewed diffs, tests, CI, docs.
 render inspected · behaviour tests written · fast suite green · ruff clean ·
 module docstring states purpose + print orientation.
 
+## Git
+
+Never commit to `main`; branch, push, open a PR (fill in `.github/pull_request_template.md`).
+The user reviews and merges — never merge yourself. One part per branch.
+
+| prefix | for | example |
+|---|---|---|
+| `part/` | new part, or substantive change to one part (variant, redesign) | `part/tolerance-gauge` |
+| `fix/` | wrong geometry / failed print / bug in a part or core | `fix/spacer-nut-trap-depth` |
+| `feat/` | tooling & library: CLI, checks, features, render | `feat/watch` |
+| `ci/` `docs/` `chore/` | infra · docs only · deps & cleanup | `ci/gh-pages-branch` |
+
+Branch names use the registered part name (kebab-case). Keep a part's PR open through test
+prints when useful; record print results in the PR's "Printed?" table.
+
 ## Working with the user
 
 The user is a professional Python developer (ex-quant) and maker with Fusion 360/FreeCAD
