@@ -45,7 +45,7 @@ class Fit(StrEnum):
 
 #: Per-side clearance in mm for each fit: the smallest clearance giving that fit on a
 #: printed ``tolerance-gauge`` (5 mm printed pin, vertical holes).
-#: Calibrated 2026-12-05 on the Prusa MK4 (0.4 nozzle), PR #3. Gauge readings:
+#: Calibrated 2026-12-05: Prusa MK4 (0.4 nozzle), Overture PETG 240/85 °C, PR #3. Readings:
 #: 0.05 press (won't come out) · 0.10 holds, pulls out by hand · 0.15 static ·
 #: 0.20 tight slide · 0.25 open slide · 0.30+ sloppy.
 CLEARANCE: dict[Fit, float] = {

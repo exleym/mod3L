@@ -13,7 +13,8 @@ as oriented. `nozzle` and `layer_height` drive `min_wall` and `min_feature`.
 
 ## Fits
 
-Calibrated 2026-12-05 on the Prusa MK4 with the tolerance gauge (PR #3):
+Calibrated 2026-12-05 on the Prusa MK4 with the tolerance gauge, Overture PETG at
+240 °C nozzle / 85 °C bed (PR #3). Re-run the gauge when you change material or brand:
 
 | fit | per-side clearance | use | gauge result |
 |---|---|---|---|
