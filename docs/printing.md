@@ -13,12 +13,14 @@ as oriented. `nozzle` and `layer_height` drive `min_wall` and `min_feature`.
 
 ## Fits
 
-| fit | per-side clearance | use |
-|---|---|---|
-| `press` | 0.05 mm | permanent, needs force |
-| `snug` | 0.10 mm | tight by hand, holds position |
-| `sliding` | 0.20 mm | moves freely |
-| `loose` | 0.35 mm | drop-in, hinges |
+Calibrated 2026-12-05 on the Prusa MK4 with the tolerance gauge (PR #3):
+
+| fit | per-side clearance | use | gauge result |
+|---|---|---|---|
+| `press` | 0.05 mm | permanent, needs force | seats with hard hand force, won't come out |
+| `snug` | 0.10 mm | tight by hand, holds position | seats by hand, holds, pulls out |
+| `sliding` | 0.20 mm | moves freely | tight slide (0.25 is an open slide) |
+| `loose` | 0.30 mm | drop-in, hinges | sloppy |
 
 Parts call `hole_d(nominal, "sliding")` / `pin_d(...)` instead of inlining numbers, so
 **calibrating once fixes every part**. Calibration procedure:
