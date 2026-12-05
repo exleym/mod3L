@@ -96,13 +96,12 @@ def list_parts(as_json: Annotated[bool, typer.Option("--json")] = False) -> None
     """List registered parts, then assemblies."""
     parts, assemblies = registry.all_parts(), all_assemblies()
     if as_json:
-        out = {n: {"summary": s.summary, "variants": list(s.variants), "module": s.module}
-               for n, s in parts.items()}  # fmt: skip
-        if assemblies:
-            out["_assemblies"] = {
-                n: {"summary": s.summary, "variants": list(s.variants), "module": s.module}
-                for n, s in assemblies.items()
-            }
+
+        def meta(specs):
+            return {n: {"summary": s.summary, "variants": list(s.variants), "module": s.module}
+                    for n, s in specs.items()}  # fmt: skip
+
+        out = {"parts": meta(parts), "assemblies": meta(assemblies)}
         typer.echo(json.dumps(out, indent=2))
         return
     for name, spec in parts.items():
