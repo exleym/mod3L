@@ -13,6 +13,7 @@ production code: small reviewed diffs, tests, CI, docs.
 | build + printability report | `uv run mod3l check <part> [-v variant] [-p key=val ...] [--all-variants] [--json]` |
 | **render PNG to look at** | `uv run mod3l render <part> [-v ...] [-p ...]` → `build/renders/<stem>.png` |
 | push to interactive viewer | `uv run mod3l show <part>` (needs VS Code OCP CAD Viewer or `make viewer`) |
+| multi-part designs | `<part>` may be an **assembly** for `check` (BOM + interference), `render [--section]`, `show` |
 | export STEP/STL/3MF | `uv run mod3l export <part> [-f stl]` / `--all` → `build/exports/` |
 | fast tests | `uv run pytest -n auto -m "not slow"` |
 | all tests | `uv run pytest -n auto` |
@@ -21,12 +22,14 @@ production code: small reviewed diffs, tests, CI, docs.
 
 ## Layout
 
-- `src/mod3l/core/` — shared library: `registry` (`@part`), `printing` (printer profile,
+- `src/mod3l/core/` — shared library: `registry` (`@part`), `assembly` (`@assembly`:
+  registered parts placed together), `printing` (printer profile,
   fits, screw table), `checks` (validity/manifold/bed-fit/overhang), `features`
   (teardrop, hex pocket…), `export`, `render`.
 - `src/mod3l/parts/<name>.py` — one module per part (or family). Auto-discovered.
 - `src/mod3l/testing.py` — assertion helpers for part tests.
-- `tests/test_all_parts.py` — contract tests applied to **every** part × variant automatically.
+- `tests/test_all_parts.py` — contract tests applied to **every** part × variant (and assembly ×
+  variant: printable components, no interference) automatically.
 - `tests/parts/test_<name>.py` — behaviour tests for one part.
 - `build/`, `site/`, `docs/parts/` — generated, gitignored. Never edit (a hook blocks it).
 

@@ -21,8 +21,8 @@ fmt:  ## Auto-fix lint + format
 	uv run ruff check --fix .
 	uv run ruff format .
 
-check:  ## Check every part x variant
-	@for p in $$(uv run -q mod3l list --json | uv run -q python -c "import json,sys; print(' '.join(json.load(sys.stdin)))"); do \
+check:  ## Check every part and assembly x variant
+	@for p in $$(uv run -q mod3l list --json | uv run -q python -c "import json,sys; d=json.load(sys.stdin); print(' '.join([*d['parts'], *d['assemblies']]))"); do \
 		uv run -q mod3l check $$p --all-variants || exit 1; echo; done
 
 render:  ## Render one part: make render PART=l-bracket

@@ -2,6 +2,8 @@
 
 ::: mod3l.core.registry
 
+::: mod3l.core.assembly
+
 ::: mod3l.core.printing
 
 ::: mod3l.core.features

@@ -171,3 +171,35 @@ def test_variants_pair_up():
 def test_invalid_pin_params_raise(kw):
     with pytest.raises(ValueError):
         ToleranceGaugePinParams(**kw)
+
+
+# --- kit assembly -------------------------------------------------------------------
+
+
+def _kit():
+    from mod3l.core.assembly import get_assembly
+
+    return get_assembly("tolerance-gauge-kit")
+
+
+@pytest.mark.parametrize("hole", [0, 4, 7])
+def test_kit_seats_pin_in_the_chosen_hole(hole):
+    from mod3l.parts.tolerance_gauge import hole_positions
+
+    plate_p, pin_p = ToleranceGaugeParams(), ToleranceGaugePinParams()
+    plate, pin = _kit().build(hole=hole)
+    pin_axis_x = pin.shape.bounding_box().center().X
+    assert pin_axis_x == pytest.approx(hole_positions(plate_p)[hole])
+    # Plate sits on the pin's straight section: above the root fillet, below the tip chamfer.
+    z0, z1 = plate.shape.bounding_box().min.Z, plate.shape.bounding_box().max.Z
+    assert z0 >= pin_p.tab_t + pin_p.root_fillet
+    assert z1 <= pin_p.tab_t + pin_p.length - pin_p.chamfer
+
+
+def test_kit_invalid_hole_raises():
+    from mod3l.parts.tolerance_gauge import ToleranceGaugeKitParams
+
+    with pytest.raises(ValueError):
+        ToleranceGaugeKitParams(hole=8)
+    with pytest.raises(ValueError):
+        ToleranceGaugeKitParams(hole=-1)

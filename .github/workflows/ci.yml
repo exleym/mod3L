@@ -28,7 +28,7 @@ jobs:
         run: uv run mod3l export --all
       - name: Render previews
         run: |
-          for p in $(uv run -q mod3l list --json | jq -r 'keys[]'); do uv run mod3l render "$p"; done
+          for p in $(uv run -q mod3l list --json | jq -r '.parts, .assemblies | keys[]'); do uv run mod3l render "$p"; done
       - uses: actions/upload-artifact@v7
         with:
           name: parts-${{ github.sha }}

@@ -8,6 +8,9 @@ paths:
 - `tests/test_all_parts.py` already asserts, for every registered part × variant: builds,
   valid, manifold, single solid, fits the build volume, rests on Z=0, deterministic, and
   (slow) STEP round-trip. **Don't duplicate those** in per-part tests.
+- It also covers every assembly × variant: each distinct component is printable as
+  configured, labels are unique, and no two components interfere. Per-assembly tests pin
+  placement intent (e.g. the pin sits in the chosen hole) and running clearances.
 - Per-part tests (`tests/parts/test_<module>.py`) pin down *intent*:
   - overall size follows params → `assert_bbox(shape, (x, y, z))`
   - features exist with the right size → `has_cylinder(shape, r)`, `cylinder_radii(shape)`

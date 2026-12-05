@@ -15,7 +15,10 @@ runner = CliRunner()
 def test_list_json():
     res = runner.invoke(app, ["list", "--json"])
     assert res.exit_code == 0, res.output
-    assert "l-bracket" in json.loads(res.output)
+    out = json.loads(res.output)
+    assert set(out) == {"parts", "assemblies"}  # names only below each key: safe to iterate
+    assert "l-bracket" in out["parts"]
+    assert "tolerance-gauge-kit" in out["assemblies"]
 
 
 def test_check_with_overrides():
@@ -81,3 +84,33 @@ def test_show_without_viewer_fails_cleanly(monkeypatch):
     res = runner.invoke(app, ["show", "spacer"])
     assert res.exit_code == 2, res.output
     assert "No OCP CAD Viewer listening" in res.output
+
+
+def test_list_includes_assemblies():
+    res = runner.invoke(app, ["list"])
+    assert res.exit_code == 0 and "assemblies:" in res.output
+
+
+def test_check_assembly_reports_bom_and_passes():
+    res = runner.invoke(app, ["check", "tolerance-gauge-kit", "--json"])
+    assert res.exit_code == 0, res.output
+    (report,) = json.loads(res.output)
+    assert report["ok"] and not report["interferences"]
+    assert {b["part"]: b["qty"] for b in report["bom"]} == {
+        "tolerance-gauge": 1,
+        "tolerance-gauge-pin": 1,
+    }
+
+
+def test_render_section_for_part_and_assembly(tmp_path):
+    for name in ("spacer", "tolerance-gauge-kit"):
+        out = tmp_path / f"{name}.png"
+        res = runner.invoke(app, ["render", name, "--section", "-o", str(out)])
+        assert res.exit_code == 0, res.output
+        assert out.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_export_rejects_assemblies():
+    # You print parts, not assemblies: export stays parts-only.
+    res = runner.invoke(app, ["export", "tolerance-gauge-kit"])
+    assert res.exit_code == 2, res.output
