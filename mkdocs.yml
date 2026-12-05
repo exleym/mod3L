@@ -1,0 +1,65 @@
+site_name: mod3l
+site_description: CAD-as-code — parametric, tested, 3D-printable parts built with build123d
+# site_url: https://<user>.github.io/mod3l/   # set once the GitHub repo exists
+# repo_url: https://github.com/<user>/mod3l
+docs_dir: docs
+strict: true
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue grey
+      toggle: { icon: material/brightness-7, name: Dark mode }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue grey
+      toggle: { icon: material/brightness-4, name: Light mode }
+
+nav:
+  - Home: index.md
+  - Parts: parts/index.md
+  - Guide:
+      - Workflow: workflow.md
+      - Editor setup (VS Code): editor.md
+      - Working with Claude: ai-workflow.md
+      - Printing & calibration: printing.md
+      - Writing a part: writing-parts.md
+  - API reference: reference.md
+
+validation:
+  omitted_files: info # per-part pages are linked from the catalogue, not the sidebar
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc: { permalink: true }
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            show_source: false
+            docstring_style: google
+            members_order: source
+            show_root_heading: true
+            heading_level: 2

@@ -1,0 +1,38 @@
+{
+  // F5 with a part module open: builds it under the debugger and pushes it to the viewer.
+  // Set a breakpoint in the builder; in the Debug Console you can then run
+  //   from ocp_vscode import show; show(bp.part)      # builder mode: the BuildPart so far
+  //   show(body)                                       # algebra mode: any intermediate shape
+  // to see the half-built geometry, like scrubbing Fusion's timeline.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "mod3l: debug current part → viewer",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "mod3l.cli",
+      "args": ["show", "${file}"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "mod3l: debug current part check (step into build123d)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "mod3l.cli",
+      "args": ["check", "${file}", "--all-variants"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": false
+    },
+    {
+      "name": "Python: current file (scratch scripts)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Tests (incl. slow)
+        run: uv run pytest -n auto
+      - name: Check + export every part
+        run: uv run mod3l export --all
+      - name: Render previews
+        run: |
+          for p in $(uv run -q mod3l list --json | jq -r 'keys[]'); do uv run mod3l render "$p"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parts-${{ github.sha }}
+          path: |
+            build/exports
+            build/renders

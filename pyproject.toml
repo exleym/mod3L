@@ -1,0 +1,61 @@
+[project]
+name = "mod3l"
+version = "0.1.0"
+description = "CAD-as-code: parametric, tested, version-controlled 3D-printable parts built with build123d."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "build123d>=0.14.0",
+    "matplotlib>=3.11.2",
+    "typer>=0.29.3",
+]
+
+[project.scripts]
+mod3l = "mod3l.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mod3l"]
+
+[dependency-groups]
+dev = [
+    "mkdocs-material>=9.8.2",
+    "mkdocstrings[python]>=1.0.8",
+    "ocp-viewer>=1.4.0",
+    "ocp-vscode>=4.4.0",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "pytest-xdist>=3.8.0",
+    "ruff>=0.17.6",
+]
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+# Deprecated build123d API used from *our* code fails fast.
+filterwarnings = ["error::DeprecationWarning:mod3l"]
+markers = [
+    "slow: expensive geometry (param sweeps, booleans on big parts). Deselect with -m 'not slow'.",
+]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "N"]
+ignore = [
+    "F403", "F405",  # `from build123d import *` is idiomatic in part files
+    "RUF001", "RUF002", "RUF003",  # allow unicode (×, ±, °) in docs/comments
+]
+
+[tool.ruff.lint.per-file-ignores]
+# build123d builder-mode uses context managers whose return values look unused
+"src/mod3l/parts/*.py" = ["B018", "F841"]
+"tests/*" = ["N802"]

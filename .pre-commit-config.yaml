@@ -1,0 +1,29 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+        args: [--unsafe] # mkdocs.yml uses !!python/name tags
+      - id: check-toml
+      - id: check-added-large-files
+        args: [--maxkb=2000] # keep STL/STEP out of git; they're build outputs
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types: [python]
+      - id: pytest-fast
+        name: pytest (fast)
+        entry: uv run pytest -q -x -m "not slow" -n auto
+        language: system
+        pass_filenames: false
+        types: [python]

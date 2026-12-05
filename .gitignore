@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[oc]
+*.egg-info
+.venv
+.pytest_cache/
+.ruff_cache/
+
+# Generated CAD output (reproducible from source: `uv run mod3l export --all`)
+build/
+dist/
+wheels/
+
+# Generated docs
+site/
+docs/parts/
+
+# Personal scratch scripts / one-off experiments
+scratch/
+
+# Editor / OS
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+.idea/
+
+# Claude Code: per-user local settings stay local
+.claude/settings.local.json

@@ -1,0 +1,98 @@
+{
+  // Run via Cmd+Shift+P → "Tasks: Run Task", or Cmd+Shift+B for the default build task.
+  // "current part" tasks pass the open file; `mod3l` resolves a part module path to its part.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "mod3l: check current part (all variants)",
+      "type": "shell",
+      "command": "uv run mod3l check '${file}' --all-variants",
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "mod3l: show current part in viewer",
+      "type": "shell",
+      "command": "uv run mod3l show '${file}'",
+      "presentation": { "reveal": "silent", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "mod3l: show current part variant…",
+      "type": "shell",
+      "command": "uv run mod3l show '${file}' -v '${input:variant}'",
+      "presentation": { "reveal": "silent", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "mod3l: render current part (PNG)",
+      "type": "shell",
+      "command": "uv run mod3l render '${file}' | tee /dev/stderr | xargs code",
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "mod3l: export current part",
+      "type": "shell",
+      "command": "uv run mod3l export '${file}'",
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "mod3l: check all parts",
+      "type": "shell",
+      "command": "make check",
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "test: fast",
+      "type": "shell",
+      "command": "uv run pytest -n auto -m 'not slow'",
+      "group": { "kind": "test", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "test: all (incl. slow)",
+      "type": "shell",
+      "command": "uv run pytest -n auto",
+      "group": "test",
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "lint: fix + format",
+      "type": "shell",
+      "command": "make fmt",
+      "presentation": { "reveal": "silent", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "viewer: standalone (browser, :3939)",
+      "detail": "Only needed when the VS Code OCP panel is not open; both listen on port 3939.",
+      "type": "shell",
+      "command": "make viewer",
+      "isBackground": true,
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "problemMatcher": []
+    },
+    {
+      "label": "docs: serve (http://127.0.0.1:8000)",
+      "type": "shell",
+      "command": "make serve",
+      "isBackground": true,
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "variant",
+      "type": "promptString",
+      "description": "Variant name (see `uv run mod3l list`)",
+      "default": "default"
+    }
+  ]
+}
