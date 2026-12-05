@@ -146,3 +146,92 @@ def test_get_by_module_path(monkeypatch):
         get(str(parts_dir / "__init__.py"))
     with pytest.raises(KeyError, match="not a part module"):
         get(__file__)
+
+
+# --- assemblies, interference, section, multi-shape render -------------------------
+
+
+def test_interferences_finds_overlap_ignores_touching_and_far():
+    from build123d import Box, Pos
+
+    from mod3l.core.checks import interferences
+
+    a = Box(10, 10, 10)
+    overlap = Pos(5, 0, 0) * Box(10, 10, 10)  # 5×10×10 = 500 mm³ shared
+    touching = Pos(10, 0, 0) * Box(10, 10, 10)  # shares a face only
+    far = Pos(100, 0, 0) * Box(10, 10, 10)
+    found = interferences([("a", a), ("overlap", overlap), ("touching", touching), ("far", far)])
+    pairs = {(i.a, i.b): i.volume_mm3 for i in found}
+    assert pairs.keys() == {("a", "overlap"), ("overlap", "touching")}
+    assert pairs[("a", "overlap")] == pytest.approx(500, rel=1e-6)
+
+
+def test_section_keeps_positive_half_and_drops_removed_shapes():
+    from build123d import Box, Pos
+
+    from mod3l.core.render import section
+
+    centred, behind = Box(10, 10, 10), Pos(0, -20, 0) * Box(4, 4, 4)
+    kept = section([centred, behind])
+    assert len(kept) == 1
+    assert kept[0].volume == pytest.approx(500, rel=1e-6)
+    assert pytest.approx(0, abs=1e-6) == kept[0].bounding_box().min.Y
+
+
+def test_render_views_multiple_shapes(tmp_path):
+    from build123d import Box, Pos
+
+    from mod3l.core.render import render_views
+
+    out = render_views([Box(5, 5, 5), Pos(10, 0, 0) * Box(5, 5, 5)], tmp_path / "two.png")
+    assert out.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_assembly_builds_identical_components_once(monkeypatch):
+    import dataclasses as dc
+
+    from build123d import Pos
+
+    from mod3l.core import registry
+    from mod3l.core.assembly import AssemblySpec, Component, bom
+
+    calls = []
+    real = registry.get("spacer")
+    counting = dc.replace(real, builder=lambda p: calls.append(p) or real.builder(p))
+    monkeypatch.setattr(registry, "get", lambda name: counting)
+
+    @dataclass(frozen=True)
+    class P:
+        n: int = 3
+
+    spec = AssemblySpec(
+        "three-spacers",
+        P,
+        lambda p: [Component("spacer", None, Pos(20 * i, 0, 0)) for i in range(p.n)],
+    )
+    placed = spec.build()
+    assert len(calls) == 1  # built once, placed three times
+    assert [pl.shape.bounding_box().center().X for pl in placed] == pytest.approx([0, 20, 40])
+    assert sum(bom(placed).values()) == 3 and len(bom(placed)) == 1
+    assert len({pl.label for pl in placed}) == 3
+
+
+def test_assembly_with_no_components_raises():
+    from mod3l.core.assembly import AssemblySpec
+
+    @dataclass(frozen=True)
+    class P:
+        x: int = 0
+
+    with pytest.raises(ValueError, match="no components"):
+        AssemblySpec("empty", P, lambda p: []).build()
+
+
+def test_lookup_finds_parts_and_assemblies():
+    from mod3l.core.assembly import AssemblySpec, lookup
+    from mod3l.core.registry import PartSpec
+
+    assert isinstance(lookup("spacer"), PartSpec)
+    assert isinstance(lookup("tolerance-gauge-kit"), AssemblySpec)
+    with pytest.raises(KeyError):
+        lookup("nope")

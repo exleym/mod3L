@@ -37,8 +37,8 @@ Builder = Callable[[Any], Part]
 
 
 @dataclass(frozen=True)
-class PartSpec:
-    """Metadata + builder for one registered part."""
+class Spec:
+    """Metadata + params handling shared by parts and assemblies."""
 
     name: str
     params_cls: type
@@ -66,19 +66,11 @@ class PartSpec:
         coerced = {k: _coerce(v, hints.get(k, str)) for k, v in overrides.items()}
         return dataclasses.replace(self.default_params(), **coerced)
 
-    def build(self, params: Any = None, **overrides: Any) -> Part:
-        """Build the part from a params instance and/or keyword overrides."""
+    def resolve_params(self, params: Any = None, **overrides: Any) -> Any:
+        """A params instance from ``params`` and/or keyword overrides."""
         if params is None:
-            params = self.make_params(overrides)
-        elif overrides:
-            params = dataclasses.replace(params, **overrides)
-        result = self.builder(params)
-        if not isinstance(result, Part):
-            raise TypeError(
-                f"Builder for {self.name!r} returned {type(result).__name__}, expected "
-                "build123d.Part (use `builder.part` when using BuildPart)."
-            )
-        return result
+            return self.make_params(overrides)
+        return dataclasses.replace(params, **overrides) if overrides else params
 
     def all_variants(self) -> dict[str, Any]:
         """``{variant_name: params}`` including ``"default"``."""
@@ -86,6 +78,21 @@ class PartSpec:
         for vname, overrides in self.variants.items():
             out[vname] = self.make_params(overrides)
         return out
+
+
+@dataclass(frozen=True)
+class PartSpec(Spec):
+    """A registered printable part: ``builder(params) -> Part``."""
+
+    def build(self, params: Any = None, **overrides: Any) -> Part:
+        """Build the part from a params instance and/or keyword overrides."""
+        result = self.builder(self.resolve_params(params, **overrides))
+        if not isinstance(result, Part):
+            raise TypeError(
+                f"Builder for {self.name!r} returned {type(result).__name__}, expected "
+                "build123d.Part (use `builder.part` when using BuildPart)."
+            )
+        return result
 
 
 def _coerce(value: Any, typ: Any) -> Any:

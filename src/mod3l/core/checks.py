@@ -144,3 +144,42 @@ def analyze(shape: Part, name: str = "part", printer: Printer = PRINTER) -> Part
                 "will need supports or a chamfer"
             )
     return report
+
+
+#: Overlap below this (mm³) is numerical noise from touching faces, not interference.
+INTERFERENCE_TOL_MM3 = 1e-3
+
+
+@dataclass(frozen=True)
+class Interference:
+    a: str
+    b: str
+    volume_mm3: float
+
+    def __str__(self) -> str:
+        return f"{self.a} ∩ {self.b}: {self.volume_mm3:.3f} mm³"
+
+
+def _boxes_overlap(a: Part, b: Part) -> bool:
+    ba, bb = a.bounding_box(), b.bounding_box()
+    lo_a, hi_a, lo_b, hi_b = tuple(ba.min), tuple(ba.max), tuple(bb.min), tuple(bb.max)
+    return all(lo_a[i] <= hi_b[i] and lo_b[i] <= hi_a[i] for i in range(3))
+
+
+def interferences(
+    shapes: list[tuple[str, Part]], tol: float = INTERFERENCE_TOL_MM3
+) -> list[Interference]:
+    """Pairs of labelled shapes whose solids overlap by more than ``tol`` mm³.
+
+    Bounding boxes are compared first, so only nearby pairs pay for a boolean.
+    """
+    found = []
+    for i, (la, a) in enumerate(shapes):
+        for lb, b in shapes[i + 1 :]:
+            if not _boxes_overlap(a, b):
+                continue
+            common = a & b
+            vol = common.volume if common is not None else 0.0
+            if vol > tol:
+                found.append(Interference(la, lb, vol))
+    return found

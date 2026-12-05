@@ -11,6 +11,7 @@ in CI, in docs builds and in agent sessions.
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -20,7 +21,7 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 import numpy as np
-from build123d import Part
+from build123d import Align, Box, Part
 
 from mod3l.core.export import BUILD_DIR
 
@@ -36,7 +37,15 @@ VIEWS: dict[str, tuple[float, float]] = {
     "bottom (-Z)": (-90, -90),
 }
 
-_BASE = np.array([0.42, 0.62, 0.90])  # steel blue
+#: Component colours for assemblies (first is the single-part colour).
+PALETTE: tuple[tuple[float, float, float], ...] = (
+    (0.42, 0.62, 0.90),  # steel blue
+    (0.93, 0.62, 0.30),  # amber
+    (0.45, 0.75, 0.48),  # green
+    (0.80, 0.45, 0.70),  # magenta
+    (0.60, 0.60, 0.62),  # grey
+    (0.35, 0.78, 0.80),  # teal
+)
 _EDGE = np.array([0.08, 0.10, 0.16])
 _BG = np.array([1.0, 1.0, 1.0])
 
@@ -78,8 +87,8 @@ def _edge_polylines(shape: Part, step: float) -> list[np.ndarray]:
     return lines
 
 
-def _rasterize(tri: np.ndarray, cam: Camera, center, span, px: int):
-    """Return (rgb image, depth buffer, mask) for one view."""
+def _rasterize(tri: np.ndarray, cam: Camera, center, span, px: int, base: np.ndarray):
+    """Return (rgb image, depth buffer, mask) for one view. ``base``: (n, 3) colours."""
     rel = tri - center
     sx = (rel @ cam.right / span + 1) * 0.5 * (px - 1)
     sy = (1 - (rel @ cam.up / span + 1) * 0.5) * (px - 1)
@@ -92,7 +101,7 @@ def _rasterize(tri: np.ndarray, cam: Camera, center, span, px: int):
     lum = 0.30 + 0.70 * np.abs(normals @ light)
 
     zbuf = np.full((px, px), -np.inf)
-    shade = np.zeros((px, px))
+    rgb = np.zeros((px, px, 3))
     for i in range(len(tri)):
         x, y, z = sx[i], sy[i], sz[i]
         x0, x1 = max(math.floor(x.min()), 0), min(math.ceil(x.max()), px - 1)
@@ -113,10 +122,10 @@ def _rasterize(tri: np.ndarray, cam: Camera, center, span, px: int):
         sub = zbuf[y0 : y1 + 1, x0 : x1 + 1]
         win = inside & (depth > sub)
         sub[win] = depth[win]
-        shade[y0 : y1 + 1, x0 : x1 + 1][win] = lum[i]
+        rgb[y0 : y1 + 1, x0 : x1 + 1][win] = base[i] * lum[i]
 
     mask = np.isfinite(zbuf)
-    img = np.where(mask[..., None], np.clip(_BASE * shade[..., None] + 0.06, 0, 1), _BG)
+    img = np.where(mask[..., None], np.clip(rgb + 0.06, 0, 1), _BG)
     return img, zbuf, mask
 
 
@@ -141,17 +150,44 @@ def _overlay_edges(img, zbuf, mask, lines, cam, center, span, px, tol):
         img[ys[visible], xs[visible]] = _EDGE
 
 
+def section(shapes: Sequence[Part], axis: str = "Y") -> list[Part]:
+    """Cut away the half nearest the front camera (``-axis`` side), keeping ``axis >= 0``.
+
+    The cut faces then face the front (-Y) view, like a half-section drawing.
+    Shapes entirely on the removed side are dropped.
+    """
+    i = "XYZ".index(axis)
+    out = []
+    for shape in shapes:
+        bb = shape.bounding_box()
+        size = 2 * max(bb.size.X, bb.size.Y, bb.size.Z) + 2 * max(map(abs, (*bb.min, *bb.max)))
+        align = [Align.CENTER] * 3
+        align[i] = Align.MIN
+        keep = shape & Box(size, size, size, align=tuple(align))
+        if keep is not None and keep.volume > 1e-9:
+            out.append(keep)
+    return out
+
+
 def render_views(
-    shape: Part,
+    shape: Part | Sequence[Part],
     path: Path,
     title: str = "",
     views: dict[str, tuple[float, float]] | None = None,
     tol: float = 0.05,
     size_px: int = 1500,
+    colors: Sequence[tuple[float, float, float]] | None = None,
 ) -> Path:
-    """Render ``shape`` to a grid PNG at ``path`` and return the path."""
+    """Render ``shape`` (or several, e.g. an assembly) to a grid PNG at ``path``.
+
+    ``colors`` gives one RGB colour per shape; by default they cycle :data:`PALETTE`.
+    """
     views = views or VIEWS
-    tri = _tessellate(shape, tol)
+    shapes = [shape] if isinstance(shape, Part) else list(shape)
+    colors = list(colors) if colors else [PALETTE[i % len(PALETTE)] for i in range(len(shapes))]
+    tris = [_tessellate(s, tol) for s in shapes]
+    base = np.concatenate([np.tile(c, (len(t), 1)) for c, t in zip(colors, tris, strict=True)])
+    tri = np.concatenate(tris)
     flat = tri.reshape(-1, 3)
     lo, hi = flat.min(0), flat.max(0)
     center = (lo + hi) / 2
@@ -160,7 +196,7 @@ def render_views(
     ncols = 3 if len(views) > 4 else 2
     nrows = math.ceil(len(views) / ncols)
     px = int(size_px / ncols)
-    lines = _edge_polylines(shape, step=2 * span / px)
+    lines = [ln for s in shapes for ln in _edge_polylines(s, step=2 * span / px)]
 
     dpi = 100
     fig, axes = plt.subplots(
@@ -168,7 +204,7 @@ def render_views(
     )
     for ax, (name, (elev, azim)) in zip(np.ravel(axes), views.items(), strict=False):
         cam = Camera.from_angles(elev, azim)
-        img, zbuf, mask = _rasterize(tri, cam, center, span, px)
+        img, zbuf, mask = _rasterize(tri, cam, center, span, px, base)
         _overlay_edges(img, zbuf, mask, lines, cam, center, span, px, tol=span * 0.01)
 
         cr, cu = center @ cam.right, center @ cam.up

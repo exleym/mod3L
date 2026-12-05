@@ -1,4 +1,4 @@
-"""Build + check every part/variant registered by one part module file.
+"""Build + check every part/variant (and assembly/variant) registered by one module file.
 
 Usage: python check_module.py src/mod3l/parts/foo.py
 Exit 1 if any build raises or any check reports errors.
@@ -10,7 +10,8 @@ import sys
 import traceback
 from pathlib import Path
 
-from mod3l.core.checks import analyze
+from mod3l.core.assembly import all_assemblies
+from mod3l.core.checks import analyze, interferences
 from mod3l.core.registry import all_parts
 
 
@@ -19,10 +20,11 @@ def main(file: str) -> int:
     module = f"mod3l.parts.{stem}"
     try:
         specs = [s for s in all_parts().values() if s.module == module]
+        asms = [a for a in all_assemblies().values() if a.module == module]
     except Exception:
         traceback.print_exc(limit=6)
         return 1
-    if not specs:
+    if not specs and not asms:
         print(f"note: {module} registers no parts (missing @part decorator?)")
         return 0
 
@@ -45,6 +47,21 @@ def main(file: str) -> int:
                 print(f"    ERROR: {e}")
             for w in report.warnings:
                 print(f"    warn:  {w}")
+    for asm in asms:
+        for vname, params in asm.all_variants().items():
+            label = f"{asm.name}[{vname}]"
+            try:
+                placed = asm.build(params)
+                clashes = interferences([(pl.label, pl.shape) for pl in placed])
+            except Exception as exc:
+                failed = True
+                print(f"[BUILD ERROR] {label}: {type(exc).__name__}: {exc}")
+                traceback.print_exc(limit=4)
+                continue
+            failed |= bool(clashes)
+            print(f"[{'FAIL' if clashes else 'OK  '}] {label}: {len(placed)} components (assembly)")
+            for c in clashes:
+                print(f"    INTERFERENCE: {c}")
     return 1 if failed else 0
 
 

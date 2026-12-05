@@ -7,6 +7,7 @@ Two parts, printed together on one plate:
   Each hole is engraved with that clearance in hundredths of a mm (``15`` = 0.15 mm/side),
   which is the unit of ``CLEARANCE``.
 * ``tolerance-gauge-pin``: a single pin at exactly ``nominal_d`` on a grip tab.
+* ``tolerance-gauge-kit`` (assembly): the pin seated in one of the holes, for viewing.
 
 Use: push the pin into each hole and note the label where the fit is press / snug /
 sliding / loose; those labels are the per-side ``CLEARANCE[Fit.*]`` values for this
@@ -25,6 +26,7 @@ from dataclasses import dataclass
 from build123d import *
 
 from mod3l.core import part
+from mod3l.core.assembly import Component, assembly
 from mod3l.core.printing import PRINTER
 
 #: Shared default so a plate and pin built with defaults always match.
@@ -116,6 +118,12 @@ def pitch(p: ToleranceGaugeParams) -> float:
     return max(p.min_pitch, widest + LABEL_GAP)
 
 
+def hole_positions(p: ToleranceGaugeParams) -> list[float]:
+    """X of each hole centre, smallest clearance first; the row is centred on X=0, Y=0."""
+    step_x = pitch(p)
+    return [(i - (p.count - 1) / 2) * step_x for i in range(p.count)]
+
+
 def _chamfered_hole(d: float, depth: float, c: float) -> Part:
     """Through-hole cutter from Z=0 to ``depth`` with 45° chamfers of ``c`` at both ends."""
     r = d / 2
@@ -149,7 +157,7 @@ def build(p: ToleranceGaugeParams) -> Part:
         RectangleRounded(length, y_max - y_min, CORNER_R), amount=p.thickness
     )
 
-    xs = [(i - (p.count - 1) / 2) * step_x for i in range(p.count)]
+    xs = hole_positions(p)
     for x, d in zip(xs, p.hole_diameters, strict=True):
         plate -= Pos(x, 0) * _chamfered_hole(d, p.thickness, p.chamfer)
 
@@ -212,3 +220,36 @@ def build_pin(p: ToleranceGaugePinParams) -> Part:
     if p.root_fillet > 0:
         body = fillet(pin_rim(p.tab_t), p.root_fillet)
     return body
+
+
+@dataclass(frozen=True)
+class ToleranceGaugeKitParams:
+    hole: int = 4
+    """Hole the pin is seated in, 0 = smallest clearance (default 4 = 0.20 mm/side)."""
+    nominal_d: float = NOMINAL_D
+    """Nominal diameter shared by plate and pin (mm)."""
+
+    def __post_init__(self) -> None:
+        count = ToleranceGaugeParams(nominal_d=self.nominal_d).count
+        if not 0 <= self.hole < count:
+            raise ValueError(f"hole must be in [0, {count}), got {self.hole}")
+
+
+@assembly(
+    "tolerance-gauge-kit",
+    ToleranceGaugeKitParams,
+    summary="Gauge plate with the reference pin seated in one hole",
+    tags=("calibration",),
+    variants={"press": {"hole": 1}, "m3": {"nominal_d": 3.0}},
+)
+def kit(p: ToleranceGaugeKitParams) -> list[Component]:
+    plate = ToleranceGaugeParams(nominal_d=p.nominal_d)
+    pin = ToleranceGaugePinParams(nominal_d=p.nominal_d)
+    # Plate rides on the straight part of the pin: above the root fillet, below the tip chamfer.
+    straight = pin.length - pin.root_fillet - pin.chamfer
+    z = pin.tab_t + pin.root_fillet + (straight - plate.thickness) / 2
+    x = hole_positions(plate)[p.hole]
+    return [
+        Component("tolerance-gauge", plate, Pos(0, 0, z), label="plate"),
+        Component("tolerance-gauge-pin", pin, Pos(x, 0, 0), label="pin"),
+    ]
