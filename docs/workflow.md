@@ -68,4 +68,5 @@ Onshape); 3MF is preferred over STL for slicers since it carries units.
 ## 5. Ship
 
 CI runs lint and the full test suite, uploads every export as a build artifact, and
-publishes this site, with per-part previews and downloads, to GitHub Pages.
+publishes this site, with per-part previews and downloads, to GitHub Pages (from the
+`gh-pages` branch, which CI rewrites on every push to `main`).

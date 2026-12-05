@@ -1,0 +1,10 @@
+# Keeps pinned GitHub Actions current (setup-uv is SHA-pinned: it publishes no major tags).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
