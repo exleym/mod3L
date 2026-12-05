@@ -67,6 +67,19 @@ Onshape); 3MF is preferred over STL for slicers since it carries units.
 
 ## 5. Ship
 
+Every change goes through a branch and PR, one part per branch:
+
+| prefix | for | example |
+|---|---|---|
+| `part/` | a new part, or a real change to one part (new variant, redesign) | `part/tolerance-gauge` |
+| `fix/` | wrong geometry, a failed print, or a bug in a part or core | `fix/spacer-nut-trap-depth` |
+| `feat/` | tooling and library work: CLI, checks, features, render | `feat/watch` |
+| `ci/`, `docs/`, `chore/` | infra, docs only, dependencies and cleanup | `ci/gh-pages-branch` |
+
+The PR template carries the definition of done plus a **Printed?** table. CI can't verify
+a real print, so the PR records it next to the geometry that produced it. A part's
+PR can stay open through test prints and merge once the physical part is right.
+
 CI runs lint and the full test suite, uploads every export as a build artifact, and
 publishes this site, with per-part previews and downloads, to GitHub Pages (from the
 `gh-pages` branch, which CI rewrites on every push to `main`).
