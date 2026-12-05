@@ -1,7 +1,7 @@
 site_name: mod3l
 site_description: CAD-as-code — parametric, tested, 3D-printable parts built with build123d
-# site_url: https://<user>.github.io/mod3l/   # set once the GitHub repo exists
-# repo_url: https://github.com/<user>/mod3l
+site_url: https://exleym.github.io/mod3L/
+repo_url: https://github.com/exleym/mod3L
 docs_dir: docs
 strict: true
 

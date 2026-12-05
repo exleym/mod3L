@@ -1,42 +1,37 @@
 name: Docs
 
-# Requires: repo Settings → Pages → Source: "GitHub Actions".
+# Publishes the mkdocs site to the `gh-pages` branch.
+# Requires: repo Settings → Pages → Source: "Deploy from a branch", branch gh-pages, / (root).
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write # push to gh-pages
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
+    env:
+      NO_MKDOCS_2_WARNING: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
         with:
           enable-cache: true
       - run: uv sync --locked
       - name: Generate part pages, previews, downloads
         run: uv run mod3l docs
-      - run: uv run mkdocs build --strict
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Build + push to gh-pages
+        # --no-history: the site is a build artifact (renders, STEP/STL downloads), so keep
+        # one commit on gh-pages instead of growing the repo with every docs change.
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          uv run mkdocs gh-deploy --strict --force --no-history \
+            --message "Deploy docs from ${GITHUB_SHA::7}"
