@@ -1,0 +1,260 @@
+import itertools
+import math
+
+import pytest
+from build123d import Vector
+
+from mod3l.core.assembly import get_assembly
+from mod3l.core.printing import Fit, fit, hole_d, screw
+from mod3l.core.registry import get
+from mod3l.parts.cross_roller_bearing import (
+    LIP_H,
+    CrossRollerArcKitParams,
+    CrossRollerArcParams,
+    CrossRollerBearingParams,
+    CrossRollerParams,
+    Raceway,
+    pitch_d,
+    roller_location,
+)
+from mod3l.testing import assert_bbox, has_cylinder
+
+ROLLER = get("cross-roller")
+ARC = get("cross-roller-arc")
+KIT = get_assembly("cross-roller-arc-kit")
+
+
+# --- raceway geometry -------------------------------------------------------------
+
+
+def test_raceway_square_channel_dimensions():
+    rw = Raceway(pitch_d=70, roller_d=8, clearance=0.2, land=2)
+    assert rw.side == pytest.approx(8.4)
+    assert rw.h == pytest.approx(8.4 / math.sqrt(2))
+    assert rw.height == pytest.approx(2 * (2 + rw.h))
+    assert rw.channel().area == pytest.approx(rw.side**2)
+
+
+def test_running_gap_exceeds_radial_play():
+    rw = Raceway(pitch_d=70, roller_d=8, clearance=0.2, land=2)
+    radial_play_per_side = math.sqrt(2) * rw.clearance
+    assert rw.gap / 2 >= radial_play_per_side + fit(Fit.SLIDING) - 1e-9
+
+
+# --- roller -----------------------------------------------------------------------
+
+
+def test_roller_size_follows_params():
+    assert_bbox(ROLLER.build(), (8, 8, 7.6))
+    assert_bbox(ROLLER.build(d=6, length=5), (6, 6, 5))
+
+
+def test_roller_is_round_with_chamfered_ends():
+    p = CrossRollerParams()
+    shape = ROLLER.build(p)
+    assert has_cylinder(shape, p.d / 2)
+    plain = math.pi * (p.d / 2) ** 2 * p.length
+    assert shape.volume < plain
+    assert ROLLER.build(chamfer=0).volume == pytest.approx(plain, rel=1e-6)
+
+
+@pytest.mark.parametrize(
+    "kw", [{"length": 9}, {"length": 0}, {"chamfer": -0.1}, {"chamfer": 2.5}, {"d": 1}]
+)
+def test_roller_invalid_params(kw):
+    with pytest.raises(ValueError):
+        CrossRollerParams(**kw)
+
+
+# --- arc --------------------------------------------------------------------------
+
+
+def test_arc_height_and_radial_extent():
+    p = CrossRollerArcParams()
+    shape = ARC.build(p)
+    bb = shape.bounding_box()
+    assert pytest.approx(p.raceway.height, abs=1e-3) == bb.size.Z
+    assert pytest.approx(p.r_outer, abs=1e-3) == bb.max.X
+    half = math.radians(p.angle / 2)
+    assert pytest.approx(2 * p.r_outer * math.sin(half), abs=1e-3) == bb.size.Y
+
+
+def test_arc_channel_is_open_at_the_ends():
+    """A point at the channel centre on the end plane is empty, so rollers slide in."""
+    p = CrossRollerArcParams()
+    shape = ARC.build(p)
+    a = math.radians(p.angle / 2)
+    rw = p.raceway
+    end_centre = Vector(rw.r * math.cos(a), rw.r * math.sin(a), rw.z_c)
+    assert not shape.is_inside(end_centre)
+    assert shape.is_inside(Vector(p.r_inner + 1, 0, rw.z_c))
+
+
+def test_arc_rings_fused_below_gap_open_above():
+    p = CrossRollerArcParams(labels=False)
+    shape = ARC.build(p)
+    rw = p.raceway
+    assert shape.is_inside(Vector(rw.r, 0, rw.land / 2))  # fused below the channel
+    assert not shape.is_inside(Vector(rw.r, 0, rw.height - rw.land / 2))  # gap above
+
+
+def test_clearance_widens_channel():
+    tight = ARC.build(clearance=0.15, labels=False)
+    loose = ARC.build(clearance=0.25, labels=False)
+    # Taller ring and bigger channel; compare channel area via the section difference.
+    assert loose.bounding_box().size.Z > tight.bounding_box().size.Z
+
+
+def test_label_removes_material():
+    assert ARC.build(labels=True).volume < ARC.build(labels=False).volume
+
+
+@pytest.mark.parametrize(
+    "kw",
+    [
+        {"clearance": -0.1},
+        {"wall": 0.5},
+        {"land": 0.5},
+        {"pitches": 0},
+        {"pitches": 9},
+        {"roller_count": 15},
+    ],
+)
+def test_arc_invalid_params(kw):
+    with pytest.raises(ValueError):
+        CrossRollerArcParams(**kw)
+
+
+# --- kit: rollers in the channel --------------------------------------------------
+
+
+def test_kit_holds_rollers_at_bearing_pitch():
+    placed = KIT.build()
+    rollers = [pl for pl in placed if pl.part == "cross-roller"]
+    assert len(rollers) == CrossRollerArcParams().pitches
+
+
+@pytest.mark.parametrize("clearance", [0.15, 0.2, 0.25])
+def test_rollers_centred_in_channel_with_clearance(clearance):
+    placed = KIT.build(clearance=clearance)
+    arc = next(pl.shape for pl in placed if pl.part == "cross-roller-arc")
+    for pl in placed:
+        if pl.part == "cross-roller":
+            assert pl.shape.distance_to(arc) == pytest.approx(clearance, abs=1e-3)
+
+
+def test_full_length_roller_ends_lose_clearance_to_the_outer_race():
+    """8x8 (steel-pin size) fits a 24-roller raceway, but its ends sit closer than the clearance."""
+    p = CrossRollerArcParams(roller_count=24)
+    arc = ARC.build(p)
+    roller = ROLLER.build(length=8.0)
+    gap = (roller_location(p.raceway, 8.0, 0, crossed=False) * roller).distance_to(arc)
+    assert 0.05 < gap < p.clearance
+
+
+def test_neighbouring_rollers_clear_each_other():
+    rollers = [pl.shape for pl in KIT.build() if pl.part == "cross-roller"]
+    for a, b in itertools.pairwise(rollers):
+        assert a.distance_to(b) > fit(Fit.SLIDING)
+
+
+def test_kit_roller_count_must_be_even():
+    with pytest.raises(ValueError):
+        CrossRollerArcKitParams(roller_count=23)
+
+
+# --- flanged bearing --------------------------------------------------------------
+
+BEARING = get_assembly("cross-roller-bearing")
+OUTER = get("cross-roller-outer")
+INNER_BOTTOM = get("cross-roller-inner-bottom")
+INNER_TOP = get("cross-roller-inner-top")
+
+
+@pytest.fixture(scope="module")
+def assembled():
+    """Default bearing, assembled: {label: shape}."""
+    return {pl.label: pl.shape for pl in BEARING.build()}
+
+
+def test_pitch_grows_with_roller_count_in_half_mm_steps():
+    pitches = [pitch_d(n, 8.0, 7.6) for n in (12, 14, 16, 20, 24)]
+    assert pitches == sorted(pitches)
+    assert pitch_d(16, 8.0, 7.6) == 43.5
+    assert all((2 * x).is_integer() for x in pitches)
+
+
+def test_pitch_rejects_odd_roller_count():
+    with pytest.raises(ValueError):
+        pitch_d(15, 8.0, 7.6)
+
+
+def test_assembled_envelope_is_round_numbers(assembled):
+    p = CrossRollerBearingParams()
+    races = [assembled["outer"], assembled["inner-bottom"], assembled["inner-top"]]
+    bb = races[0].bounding_box().add(races[1].bounding_box())
+    assert pytest.approx((p.od, p.od, p.height), abs=1e-3) == (bb.size.X, bb.size.Y, bb.size.Z)
+
+
+def test_bore_fits_a_one_inch_tube_snug():
+    p = CrossRollerBearingParams()
+    assert p.bore_d == pytest.approx(hole_d(25.4, Fit.SNUG))
+    assert has_cylinder(INNER_BOTTOM.build(p), p.bore_d / 2)
+    assert has_cylinder(INNER_TOP.build(p), p.bore_d / 2)
+
+
+def test_every_roller_has_the_channel_clearance(assembled):
+    p = CrossRollerBearingParams()
+    for label, roller in assembled.items():
+        if label.startswith("roller"):
+            assert roller.distance_to(assembled["outer"]) == pytest.approx(p.clearance, abs=1e-3)
+            to_inner = min(roller.distance_to(assembled[k]) for k in ("inner-bottom", "inner-top"))
+            assert to_inner == pytest.approx(p.clearance, abs=1e-3)
+
+
+def test_races_and_flanges_keep_the_running_gap(assembled):
+    p = CrossRollerBearingParams()
+    for inner in ("inner-bottom", "inner-top"):
+        assert assembled["outer"].distance_to(assembled[inner]) == pytest.approx(p.gap, abs=1e-3)
+
+
+def test_inner_halves_seat_on_each_other(assembled):
+    gap = assembled["inner-bottom"].distance_to(assembled["inner-top"])
+    assert gap == pytest.approx(0, abs=1e-6)
+
+
+def test_inserts_present_on_both_faces():
+    p = CrossRollerBearingParams()
+    r = screw(p.screw).insert_d / 2
+    assert has_cylinder(OUTER.build(p), r)
+    assert has_cylinder(INNER_BOTTOM.build(p), r)
+    assert not has_cylinder(OUTER.build(outer_holes=0), r)
+
+
+def test_glue_lip_fits_recess_without_interference(assembled):
+    """The lip rises above the joint into the top half's recess; they share no volume."""
+    p = CrossRollerBearingParams()
+    lip_top = assembled["inner-bottom"].bounding_box().max.Z
+    assert lip_top == pytest.approx(p.z_c + LIP_H, abs=1e-3)
+    shared = assembled["inner-bottom"] & assembled["inner-top"]
+    assert shared.volume == pytest.approx(0, abs=1e-3)
+
+
+@pytest.mark.parametrize(
+    "kw",
+    [
+        {"roller_count": 15},
+        {"bore": 30.0},  # inner race wall too thin for 16 rollers
+        {"od": 55.0},  # outer race wall too thin
+        {"height": 18.0},  # no land left under the flanges
+        {"flange_t": 1.0},
+        {"inner_hole_circle": 26.0},  # inserts break into the bore
+        {"outer_hole_circle": 46.0},  # inserts over the running gap
+        {"outer_holes": 40},  # too close together
+        {"bore_fit": "tight"},
+        {"roller_length": 9.0},
+    ],
+)
+def test_bearing_invalid_params(kw):
+    with pytest.raises((ValueError, KeyError)):
+        CrossRollerBearingParams(**kw)

@@ -27,6 +27,7 @@ from build123d import *
 
 from mod3l.core import part
 from mod3l.core.assembly import Component, assembly
+from mod3l.core.features import clearance_label
 from mod3l.core.printing import PRINTER
 
 #: Shared default so a plate and pin built with defaults always match.
@@ -99,11 +100,6 @@ class ToleranceGaugeParams:
         """Hole spacing the holes alone need (largest neighbours keep ``web``). Labels can
         widen the actual spacing: see :func:`pitch`."""
         return max(self.hole_diameters) + self.web
-
-
-def clearance_label(clearance: float) -> str:
-    """Per-side clearance (mm) → engraved label in hundredths of a mm: 0.15 → "15"."""
-    return f"{round(clearance * 100, 2) + 0.0:g}"  # + 0.0 turns -0.0 into 0.0
 
 
 def _label(text: str) -> Sketch:

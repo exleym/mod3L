@@ -22,3 +22,11 @@ def teardrop(radius: float) -> Sketch:
 def hex_pocket(across_flats: float) -> Sketch:
     """Hexagon sized by across-flats (nut traps). Flats parallel to local X."""
     return RegularPolygon(across_flats / 2, 6, major_radius=False, align=(Align.CENTER,) * 2)
+
+
+def clearance_label(clearance: float) -> str:
+    """Per-side clearance (mm) → engraved label in hundredths of a mm: 0.15 → "15".
+
+    The unit of ``printing.CLEARANCE``, so a printed test piece reads straight across.
+    """
+    return f"{round(clearance * 100, 2) + 0.0:g}"  # + 0.0 turns -0.0 into 0.0
