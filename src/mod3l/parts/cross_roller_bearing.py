@@ -38,9 +38,14 @@ plates (and dust shields), each fixed to one race.
 
 Assembly order (no screws, no shims): set the outer race flange-down; drop in the inner top
 half (it passes the outer race's lands and rests on the flange); load rollers into the open
-V, alternating ±45°; glue the lip of the inner bottom half (gel CA or slow epoxy, bore
-side only) and press it in flange-up. Flipped over, the inner race rides on the rollers and
-the flange gaps open.
+V, alternating ±45°; press the inner bottom half in flange-up. Flipped over, the inner race
+rides on the rollers and the flange gaps open.
+
+Preload: **dry-fit first.** The halves seat on their flat joint face, which fixes the
+channel at the designed clearance (axial play ``±2√2·clearance``). If it's still loose,
+sand the inner top half's joint face flat on paper over glass: every 0.1 mm removed takes
+0.1 mm off the axial play (the recess allows up to ``SAND_ALLOWANCE``). Stop when it turns
+smoothly with no axial knock, then glue the lip (gel CA or slow epoxy, bore side only).
 
 Fit test first:
 
@@ -69,11 +74,20 @@ from mod3l.core.printing import PRINTER, Fit, fit, hole_d, screw
 LABEL_H = 5.5
 #: Labels are engraved two layers deep.
 ENGRAVE_DEPTH = 2 * PRINTER.layer_height
-#: Pitch diameters are rounded up to this step (mm), so variants get tidy numbers.
-PITCH_STEP = 0.5
+#: Default total circumferential play of the roller set (mm, as modelled): pushed together,
+#: the rollers leave this much room in all. Printed bearings measure ~1.3 mm less than the
+#: model (first print: 5.3 modelled, ~4 measured, sloppy), so 3.0 should measure ~2.
+ROLLER_SLACK = 3.0
+#: Default channel clearance per face: a snug fit. Rollers drop into the open inner V
+#: during assembly, so they never slide through a closed channel; only the arc test does.
+#: Axial and radial play are each ±2√2·clearance (±0.28 mm here).
+CHANNEL_CLEARANCE = fit(Fit.SNUG)
 #: Glue joint: centring lip width (three perimeters) and height (five layers).
 LIP_W = 3 * PRINTER.nozzle
 LIP_H = 5 * PRINTER.layer_height
+#: Extra recess depth over the lip, so the top half's joint face can be sanded down this
+#: far to add preload: every 0.1 mm sanded off removes 0.1 mm of axial play.
+SAND_ALLOWANCE = 0.5
 #: Glue joint: half-diagonal of the squeeze-out groove at the channel's inner corner.
 GLUE_TRAP = 1.5 * PRINTER.nozzle
 #: Chamfer on the outside face edges: elephant's foot relief and lead-in for mating parts.
@@ -125,11 +139,18 @@ class Raceway:
     def gap(self) -> float:
         """Running gap between the rings (total, i.e. both sides).
 
-        Rings can shift by ``±√2·clearance`` before the channel faces stop them; each side
-        keeps a sliding fit beyond that so they never rub. Used radially between the races
-        and axially between each flange and the other race.
+        Each roller set can close its whole ``2·clearance`` along its 45° face normal, so
+        the rings shift up to ``±2√2·clearance`` axially or radially before the rollers
+        stop them. Each side keeps a loose fit beyond that, for elastic deflection under
+        load. Used radially between the races and axially between each flange and the
+        other race.
         """
-        return 2 * (math.sqrt(2) * self.clearance + fit(Fit.SLIDING))
+        return 2 * (self.max_shift + fit(Fit.LOOSE))
+
+    @property
+    def max_shift(self) -> float:
+        """How far one ring can move axially (or radially) from centred: ``2√2·clearance``."""
+        return 2 * math.sqrt(2) * self.clearance
 
     def channel(self, z_c: float | None = None) -> Sketch:
         """The diamond, in section coordinates (x = radius, y = Z)."""
@@ -191,15 +212,19 @@ def roller_location(
 
 
 @functools.cache
-def pitch_d(roller_count: int, roller_d: float, roller_length: float) -> float:
-    """Smallest pitch diameter fitting ``roller_count`` crossed rollers, rounded up.
+def pitch_d(
+    roller_count: int, roller_d: float, roller_length: float, slack: float = ROLLER_SLACK
+) -> float:
+    """Pitch diameter at which ``roller_count`` crossed rollers have ``slack`` mm of total
+    circumferential play (``slack / roller_count`` between each pair of neighbours).
 
-    Neighbouring rollers (crossed at 90°) keep at least a loose fit's clearance between
-    them. They crowd first at their inner ends, so this is found by bisection on the real
+    Neighbours crowd first at their inner ends, so this is found by bisection on the real
     roller solids rather than from the circumference.
     """
     if roller_count < 4 or roller_count % 2:
         raise ValueError(f"roller_count must be an even integer >= 4, got {roller_count}")
+    if slack <= 0:
+        raise ValueError(f"slack must be > 0, got {slack}")
     roller = build_roller(CrossRollerParams(d=roller_d, length=roller_length))
     step = 360 / roller_count
 
@@ -212,8 +237,8 @@ def pitch_d(roller_count: int, roller_d: float, roller_length: float) -> float:
     lo, hi = roller_count * roller_d / math.pi / 2, 2 * roller_count * roller_d / math.pi
     for _ in range(30):
         mid = (lo + hi) / 2
-        lo, hi = (lo, mid) if neighbour_gap(mid) >= fit(Fit.LOOSE) else (mid, hi)
-    return math.ceil(hi / PITCH_STEP - 1e-9) * PITCH_STEP
+        lo, hi = (lo, mid) if neighbour_gap(mid) >= slack / roller_count else (mid, hi)
+    return hi
 
 
 # --- fit-test arc -----------------------------------------------------------------
@@ -227,7 +252,9 @@ class CrossRollerArcParams:
     """Roller diameter (mm)."""
     roller_length: float = 7.6
     """Roller length (mm); with ``roller_d``, sets the pitch for ``roller_count``."""
-    clearance: float = fit(Fit.SLIDING)
+    roller_slack: float = ROLLER_SLACK
+    """Total circumferential play of the full roller set (mm); sets the pitch."""
+    clearance: float = CHANNEL_CLEARANCE
     """Per-side clearance between roller and channel faces (mm). Engraved on top."""
     land: float = 2.0
     """Material above and below the channel (mm)."""
@@ -252,7 +279,7 @@ class CrossRollerArcParams:
 
     @property
     def pitch_d(self) -> float:
-        return pitch_d(self.roller_count, self.roller_d, self.roller_length)
+        return pitch_d(self.roller_count, self.roller_d, self.roller_length, self.roller_slack)
 
     @property
     def angle(self) -> float:
@@ -287,7 +314,7 @@ def _revolve(section: Sketch, angle: float = 360) -> Part:
     CrossRollerArcParams,
     summary="Raceway segment for test-fitting crossed rollers (one solid, open ends)",
     tags=("bearing", "calibration"),
-    variants={"tight": {"clearance": 0.15}, "open": {"clearance": 0.25}},
+    variants={"tight": {"clearance": 0.05}, "open": {"clearance": 0.15}},
 )
 def build_arc(p: CrossRollerArcParams) -> Part:
     rw = p.raceway
@@ -309,7 +336,7 @@ def build_arc(p: CrossRollerArcParams) -> Part:
 
 @dataclass(frozen=True)
 class CrossRollerArcKitParams:
-    clearance: float = fit(Fit.SLIDING)
+    clearance: float = CHANNEL_CLEARANCE
     """Channel clearance of the arc (mm)."""
     roller_count: int = 16
     """Rollers in the full bearing: sets the curvature and roller spacing. Even."""
@@ -324,7 +351,7 @@ class CrossRollerArcKitParams:
     CrossRollerArcKitParams,
     summary="Fit-test arc loaded with crossed rollers at the bearing's roller pitch",
     tags=("bearing", "calibration"),
-    variants={"tight": {"clearance": 0.15}, "open": {"clearance": 0.25}},
+    variants={"tight": {"clearance": 0.05}, "open": {"clearance": 0.15}},
 )
 def arc_kit(p: CrossRollerArcKitParams) -> list[Component]:
     arc = CrossRollerArcParams(clearance=p.clearance, roller_count=p.roller_count)
@@ -349,8 +376,11 @@ class CrossRollerBearingParams:
     """Roller diameter (mm)."""
     roller_length: float = 7.6
     """Roller length (mm). Match the printed ``cross-roller``."""
-    clearance: float = fit(Fit.SLIDING)
-    """Per-side clearance between roller and channel faces (mm): from the arc fit test."""
+    roller_slack: float = ROLLER_SLACK
+    """Total circumferential play of the roller set (mm), pushed together; sets the pitch."""
+    clearance: float = CHANNEL_CLEARANCE
+    """Per-face clearance between roller and channel (mm). Axial and radial play are each
+    ``±2√2·clearance``; sand the inner top half's joint face to reduce it further."""
     bore: float = 25.4
     """Shaft or tube diameter the bore fits (mm). Default: 1 inch tube."""
     bore_fit: str = "snug"
@@ -437,7 +467,7 @@ class CrossRollerBearingParams:
 
     @property
     def raceway(self) -> Raceway:
-        pd = pitch_d(self.roller_count, self.roller_d, self.roller_length)
+        pd = pitch_d(self.roller_count, self.roller_d, self.roller_length, self.roller_slack)
         return Raceway(pd, self.roller_d, self.clearance, self.land)
 
     @property
@@ -608,7 +638,7 @@ def build_inner_top(p: CrossRollerBearingParams) -> Part:
     half = _inner_race(p) & above
     s = fit(Fit.SNUG)
     half -= Pos(0, 0, p.z_c) * Cylinder(
-        b + LIP_W + s, LIP_H + s, align=(Align.CENTER, Align.CENTER, Align.MIN)
+        b + LIP_W + s, LIP_H + s + SAND_ALLOWANCE, align=(Align.CENTER, Align.CENTER, Align.MIN)
     )
     return _flip(p.inner_top_z) * half
 
