@@ -33,6 +33,13 @@ Parts (all built from one :class:`CrossRollerBearingParams`):
 * ``cross-roller``: printed roller, Ø8 × 7.6, standing on one end.
 * ``cross-roller-bearing`` (assembly): all of the above, assembled.
 
+**Plain version** (``cross-roller-plain-outer`` / ``-plain-inner-bottom`` /
+``-plain-inner-top``, assembly ``cross-roller-bearing-plain``): the same raceway, glue
+joint and rollers with no flanges or holes, like a commercial bearing. Both races are the
+same width with flush faces, and the bore and OD carry a large 45° chamfer as a lead-in for
+a shaft or housing. Default Ø25.6 (1" snug) × Ø60 × 16. All three print flat; the inner
+top half prints upside down.
+
 Each flange sits one running gap clear of the other race, so the faces are pure mounting
 plates (and dust shields), each fixed to one race.
 
@@ -137,15 +144,14 @@ class Raceway:
 
     @property
     def gap(self) -> float:
-        """Running gap between the rings (total, i.e. both sides).
+        """Running gap between the rings (mm): race to race, and flange to the other race.
 
         Each roller set can close its whole ``2·clearance`` along its 45° face normal, so
-        the rings shift up to ``±2√2·clearance`` axially or radially before the rollers
-        stop them. Each side keeps a loose fit beyond that, for elastic deflection under
-        load. Used radially between the races and axially between each flange and the
-        other race.
+        one ring shifts up to ``±2√2·clearance`` axially or radially against the other
+        before the rollers stop it. The gap keeps a loose fit beyond that, for elastic
+        deflection under load. Radially it is split evenly about the pitch circle.
         """
-        return 2 * (self.max_shift + fit(Fit.LOOSE))
+        return self.max_shift + fit(Fit.LOOSE)
 
     @property
     def max_shift(self) -> float:
@@ -369,7 +375,9 @@ def arc_kit(p: CrossRollerArcKitParams) -> list[Component]:
 
 
 @dataclass(frozen=True)
-class CrossRollerBearingParams:
+class RacewayBearingParams:
+    """Fields and checks shared by the flanged and plain bearings."""
+
     roller_count: int = 16
     """Number of rollers (even). Sets the pitch circle, so the size of the raceway."""
     roller_d: float = 8.0
@@ -385,6 +393,83 @@ class CrossRollerBearingParams:
     """Shaft or tube diameter the bore fits (mm). Default: 1 inch tube."""
     bore_fit: str = "snug"
     """Fit class of the bore on that shaft (``press``/``snug``/``sliding``/``loose``)."""
+    od: float = 65.0
+    """Outside diameter (mm)."""
+    height: float = 22.0
+    """Overall height (mm)."""
+
+    def __post_init__(self) -> None:
+        mw = PRINTER.min_wall
+        if self.roller_count < 4 or self.roller_count % 2:
+            raise ValueError(f"roller_count must be an even integer >= 4, got {self.roller_count}")
+        if not 0 < self.roller_length <= self.roller_d:
+            raise ValueError(f"roller_length must be in (0, roller_d], got {self.roller_length}")
+        if self.clearance < 0:
+            raise ValueError(f"clearance must be >= 0, got {self.clearance}")
+        Fit(self.bore_fit)  # raises ValueError on an unknown fit class
+        rw = self.raceway
+        need = LIP_W + fit(Fit.SNUG) + GLUE_TRAP + mw
+        if self.inner_wall < need:
+            raise ValueError(
+                f"bore {self.bore_d:.2f} too large for {self.roller_count} rollers: inner race "
+                f"wall {self.inner_wall:.2f} < {need:.2f} mm (max bore "
+                f"{2 * (rw.r - rw.h - need):.1f})"
+            )
+        if self.outer_wall < 3 * mw:
+            raise ValueError(
+                f"od {self.od} too small for {self.roller_count} rollers: outer race wall "
+                f"{self.outer_wall:.2f} < {3 * mw:.2f} mm (min od {2 * (rw.r + rw.h + 3 * mw):.1f})"
+            )
+        if self.land < mw:
+            raise ValueError(f"height {self.height} too small: race land {self.land:.2f} < {mw} mm")
+
+    @property
+    def land(self) -> float:
+        """Race material between the channel's top/bottom corner and the race face (mm)."""
+        return self.z_c - self.raceway.h
+
+    @property
+    def raceway(self) -> Raceway:
+        pd = pitch_d(self.roller_count, self.roller_d, self.roller_length, self.roller_slack)
+        h = Raceway(0, self.roller_d, self.clearance, 0).h
+        return Raceway(pd, self.roller_d, self.clearance, self.height / 2 - h)
+
+    @property
+    def gap(self) -> float:
+        """Running gap: race to race (radially, split about the pitch circle) and flange to
+        the other race (axially) (mm)."""
+        return Raceway(0, self.roller_d, self.clearance, 0).gap
+
+    @property
+    def z_c(self) -> float:
+        """Channel centre height: mid-height of the bearing."""
+        return self.height / 2
+
+    @property
+    def bore_d(self) -> float:
+        """Modelled bore diameter (mm)."""
+        return hole_d(self.bore, self.bore_fit)
+
+    @property
+    def inner_wall(self) -> float:
+        """Inner race material behind the channel's inner corner (mm)."""
+        rw = self.raceway
+        return rw.r - rw.h - self.bore_d / 2
+
+    @property
+    def outer_wall(self) -> float:
+        """Outer race material behind the channel's outer corner (mm)."""
+        rw = self.raceway
+        return self.od / 2 - rw.r - rw.h
+
+    @property
+    def inner_top_z(self) -> float:
+        """Top of the inner race (assembled, mm)."""
+        return self.height
+
+
+@dataclass(frozen=True)
+class CrossRollerBearingParams(RacewayBearingParams):
     od: float = 65.0
     """Outside diameter of both flanges and the outer race (mm)."""
     height: float = 22.0
@@ -404,32 +489,10 @@ class CrossRollerBearingParams:
 
     def __post_init__(self) -> None:
         mw = PRINTER.min_wall
-        if self.roller_count < 4 or self.roller_count % 2:
-            raise ValueError(f"roller_count must be an even integer >= 4, got {self.roller_count}")
-        if not 0 < self.roller_length <= self.roller_d:
-            raise ValueError(f"roller_length must be in (0, roller_d], got {self.roller_length}")
-        if self.clearance < 0:
-            raise ValueError(f"clearance must be >= 0, got {self.clearance}")
-        Fit(self.bore_fit)  # raises ValueError on an unknown fit class
         screw(self.screw)  # raises KeyError on an unknown size
-        rw = self.raceway
         if self.flange_t < 2 * mw:
             raise ValueError(f"flange_t {self.flange_t} < {2 * mw} mm")
-        if self.land < mw:
-            need = 2 * (rw.h + self.flange_t + mw) + self.gap
-            raise ValueError(f"height {self.height} too small: needs >= {need:.2f} mm")
-        need = LIP_W + fit(Fit.SNUG) + GLUE_TRAP + mw
-        if self.inner_wall < need:
-            raise ValueError(
-                f"bore {self.bore_d:.2f} too large for {self.roller_count} rollers: inner race "
-                f"wall {self.inner_wall:.2f} < {need:.2f} mm (max bore "
-                f"{2 * (rw.r - rw.h - need):.1f})"
-            )
-        if self.outer_wall < 3 * mw:
-            raise ValueError(
-                f"od {self.od} too small for {self.roller_count} rollers: outer race wall "
-                f"{self.outer_wall:.2f} < {3 * mw:.2f} mm (min od {2 * (rw.r + rw.h + 3 * mw):.1f})"
-            )
+        super().__post_init__()
         for holes, circle, outer in (
             (self.inner_holes, self.inner_hole_circle, False),
             (self.outer_holes, self.outer_hole_circle, True),
@@ -450,12 +513,12 @@ class CrossRollerBearingParams:
         if holes > 1 and 2 * r_c * math.sin(math.pi / holes) < 2 * rr + mw:
             return f"{holes} holes too close together"
         if outer:  # into the top face, over the outer race
-            lo, hi = rw.r + self.gap + mw + rr, self.od / 2 - mw - rr
+            lo, hi = rw.r + self.gap / 2 + mw + rr, self.od / 2 - mw - rr
             r_in = r_c - rr  # closest point to the channel's upper outer face
             face = zc + (rw.r + rw.h - r_in) if r_in < rw.r + rw.h else -math.inf
             cover = (self.height - depth) - face
         else:  # into the bottom face, under the inner race
-            lo, hi = self.bore_d / 2 + mw + rr, rw.r - self.gap - mw - rr
+            lo, hi = self.bore_d / 2 + mw + rr, rw.r - self.gap / 2 - mw - rr
             r_out = r_c + rr
             face = zc - (r_out - (rw.r - rw.h)) if r_out > rw.r - rw.h else math.inf
             cover = face - depth
@@ -466,30 +529,10 @@ class CrossRollerBearingParams:
         return None
 
     @property
-    def raceway(self) -> Raceway:
-        pd = pitch_d(self.roller_count, self.roller_d, self.roller_length, self.roller_slack)
-        return Raceway(pd, self.roller_d, self.clearance, self.land)
-
-    @property
-    def gap(self) -> float:
-        """Running gap per side: race to race, and flange to the other race (mm)."""
-        return Raceway(0, self.roller_d, self.clearance, 0).gap / 2
-
-    @property
-    def z_c(self) -> float:
-        """Channel centre height: mid-height of the bearing."""
-        return self.height / 2
-
-    @property
     def land(self) -> float:
         """Race material between the channel's top/bottom corner and the flange gap (mm)."""
         h = Raceway(0, self.roller_d, self.clearance, 0).h
         return self.z_c - h - self.flange_t - self.gap
-
-    @property
-    def bore_d(self) -> float:
-        """Modelled bore diameter (mm)."""
-        return hole_d(self.bore, self.bore_fit)
 
     @property
     def outer_flange_id(self) -> float:
@@ -497,21 +540,31 @@ class CrossRollerBearingParams:
         return self.bore_d + 2 * self.gap
 
     @property
-    def inner_wall(self) -> float:
-        """Inner race material behind the channel's inner corner (mm)."""
-        rw = self.raceway
-        return rw.r - rw.h - self.bore_d / 2
-
-    @property
-    def outer_wall(self) -> float:
-        """Outer race material behind the channel's outer corner (mm)."""
-        rw = self.raceway
-        return self.od / 2 - rw.r - rw.h
-
-    @property
     def inner_top_z(self) -> float:
         """Top of the inner race, one gap under the outer flange (assembled, mm)."""
         return self.height - self.flange_t - self.gap
+
+
+@dataclass(frozen=True)
+class CrossRollerPlainParams(RacewayBearingParams):
+    od: float = 60.0
+    """Outside diameter of the outer race (mm): a housing bore."""
+    height: float = 16.0
+    """Width of both races, face to face (mm)."""
+    chamfer: float = 2.0
+    """45° chamfer on the bore and outside edges, as a lead-in for a shaft or housing (mm)."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        mw, rw = PRINTER.min_wall, self.raceway
+        if self.chamfer < 0:
+            raise ValueError(f"chamfer must be >= 0, got {self.chamfer}")
+        # Each chamfer runs parallel to the nearest 45° channel face; keep a structural wall.
+        for name, wall in (("inner", self.inner_wall), ("outer", self.outer_wall)):
+            left = (wall + rw.h + self.land - self.chamfer) / math.sqrt(2)
+            face = wall + rw.h - self.gap / 2  # width of that race's end face
+            if left < 3 * mw or self.chamfer > face - mw:
+                raise ValueError(f"chamfer {self.chamfer} too large for the {name} race")
 
 
 BEARING_VARIANTS = {
@@ -547,11 +600,21 @@ BEARING_VARIANTS = {
 }
 
 
-def _chamfered_rect(r0: float, r1: float, z0: float, z1: float, corners: str = "") -> Sketch:
-    """Section rectangle (x = radius, y = Z) with EDGE_CHAMFER on the named corners:
+PLAIN_VARIANTS = {
+    # Friction series, as BEARING_VARIANTS; OD is the next 5 mm above the minimum.
+    "r24": {"roller_count": 24, "bore": 45.0, "od": 80.0},
+    "r20": {"roller_count": 20, "bore": 35.0, "od": 70.0},
+    "r14": {"roller_count": 14, "bore": 20.0, "od": 55.0},
+    "r12": {"roller_count": 12, "bore": 15.0, "od": 50.0},
+}
+
+
+def _chamfered_rect(
+    r0: float, r1: float, z0: float, z1: float, corners: str = "", c: float = EDGE_CHAMFER
+) -> Sketch:
+    """Section rectangle (x = radius, y = Z) with a ``c`` chamfer on the named corners:
     any of ``il ol oh ih`` (inner/outer radius × low/high Z), space separated."""
-    c = EDGE_CHAMFER
-    cut = set(corners.split())
+    cut = set(corners.split()) if c > 0 else set()
     pts: list[tuple[float, float]] = []
     # Counter-clockwise; a chamfered corner becomes (arrive, leave) points.
     for key, corner, arrive, leave in (
@@ -573,28 +636,58 @@ def _insert_holes(holes: int, r_c: float, phase: float, z0: float, depth: float,
     ]
 
 
-def _inner_race(p: CrossRollerBearingParams) -> Part:
-    """Both inner halves as one solid, assembled position (bottom flange on Z=0)."""
-    rw = p.raceway
-    b = p.bore_d / 2
-    section = _chamfered_rect(b, p.od / 2, 0, p.flange_t, "il ol")
-    section += _chamfered_rect(b, rw.r - p.gap, 0, p.inner_top_z, "")
-    section -= rw.channel(p.z_c)
-    apex = (rw.r - rw.h, p.z_c)
-    e = GLUE_TRAP
-    section -= Polygon(
-        (apex[0] - e, apex[1]),
-        (apex[0], apex[1] + e),
-        (apex[0] + e, apex[1]),
-        (apex[0], apex[1] - e),
-        align=None,
-    )
-    return _revolve(section)
-
-
 def _flip(top_z: float) -> Location:
     """Turn a part upside down about X so its face at ``top_z`` lands on Z=0 (involution)."""
     return Pos(0, 0, top_z) * Rot(180, 0, 0)
+
+
+def _inner_halves(p: RacewayBearingParams, section: Sketch) -> tuple[Part, Part]:
+    """Split an inner-race section (assembled position) into its glued halves.
+
+    Cuts the channel and the squeeze-out groove at its inner corner, revolves, splits at
+    the corner, adds the centring lip to the bottom half and the recess (snug, plus the
+    sanding allowance) to the top half. Both halves stay in assembled position.
+    """
+    rw, b, zc = p.raceway, p.bore_d / 2, p.z_c
+    up = (Align.CENTER, Align.CENTER, Align.MIN)
+    section -= rw.channel(zc)
+    ax, e = rw.r - rw.h, GLUE_TRAP
+    section -= Polygon((ax - e, zc), (ax, zc + e), (ax + e, zc), (ax, zc - e), align=None)
+    race = _revolve(section)
+    big = 2 * p.od
+    bottom = race & (
+        Pos(0, 0, zc) * Cylinder(big, big, align=(Align.CENTER, Align.CENTER, Align.MAX))
+    )
+    top = race & (Pos(0, 0, zc) * Cylinder(big, big, align=up))
+    bottom += Pos(0, 0, zc) * (Cylinder(b + LIP_W, LIP_H, align=up) - Cylinder(b, LIP_H, align=up))
+    s = fit(Fit.SNUG)
+    top -= Pos(0, 0, zc) * Cylinder(b + LIP_W + s, LIP_H + s + SAND_ALLOWANCE, align=up)
+    return bottom, top
+
+
+def _rollers(p: RacewayBearingParams) -> list[Component]:
+    rw = p.raceway
+    roller = CrossRollerParams(d=p.roller_d, length=p.roller_length)
+    step = 360 / p.roller_count
+    return [
+        Component(
+            "cross-roller",
+            roller,
+            roller_location(rw, roller.length, i * step, crossed=bool(i % 2), z_c=p.z_c),
+            label=f"roller-{i:02d}",
+        )
+        for i in range(p.roller_count)
+    ]
+
+
+# --- flanged bearing parts ----------------------------------------------------------
+
+
+def _flanged_inner(p: CrossRollerBearingParams) -> tuple[Part, Part]:
+    rw, b = p.raceway, p.bore_d / 2
+    section = _chamfered_rect(b, p.od / 2, 0, p.flange_t, "il ol")
+    section += _chamfered_rect(b, rw.r - p.gap / 2, 0, p.inner_top_z)
+    return _inner_halves(p, section)
 
 
 @part(
@@ -605,16 +698,7 @@ def _flip(top_z: float) -> Location:
     variants=BEARING_VARIANTS,
 )
 def build_inner_bottom(p: CrossRollerBearingParams) -> Part:
-    b = p.bore_d / 2
-    below = Pos(0, 0, p.z_c) * Cylinder(
-        p.od, p.height, align=(Align.CENTER, Align.CENTER, Align.MAX)
-    )
-    half = _inner_race(p) & below
-    lip = Pos(0, 0, p.z_c) * (
-        Cylinder(b + LIP_W, LIP_H, align=(Align.CENTER, Align.CENTER, Align.MIN))
-        - Cylinder(b, LIP_H, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    )
-    half += lip
+    half, _ = _flanged_inner(p)
     if p.inner_holes:
         s = screw(p.screw)
         half -= _insert_holes(
@@ -631,15 +715,7 @@ def build_inner_bottom(p: CrossRollerBearingParams) -> Part:
     variants=BEARING_VARIANTS,
 )
 def build_inner_top(p: CrossRollerBearingParams) -> Part:
-    b = p.bore_d / 2
-    above = Pos(0, 0, p.z_c) * Cylinder(
-        p.od, p.height, align=(Align.CENTER, Align.CENTER, Align.MIN)
-    )
-    half = _inner_race(p) & above
-    s = fit(Fit.SNUG)
-    half -= Pos(0, 0, p.z_c) * Cylinder(
-        b + LIP_W + s, LIP_H + s + SAND_ALLOWANCE, align=(Align.CENTER, Align.CENTER, Align.MIN)
-    )
+    _, half = _flanged_inner(p)
     return _flip(p.inner_top_z) * half
 
 
@@ -652,7 +728,7 @@ def build_inner_top(p: CrossRollerBearingParams) -> Part:
 )
 def build_outer(p: CrossRollerBearingParams) -> Part:
     rw = p.raceway
-    section = _chamfered_rect(rw.r + p.gap, p.od / 2, p.flange_t + p.gap, p.height, "oh")
+    section = _chamfered_rect(rw.r + p.gap / 2, p.od / 2, p.flange_t + p.gap, p.height, "oh")
     section += _chamfered_rect(
         p.outer_flange_id / 2, p.od / 2, p.height - p.flange_t, p.height, "ih oh"
     )
@@ -676,15 +752,70 @@ def build_outer(p: CrossRollerBearingParams) -> Part:
     variants=BEARING_VARIANTS,
 )
 def bearing(p: CrossRollerBearingParams) -> list[Component]:
-    rw = p.raceway
-    roller = CrossRollerParams(d=p.roller_d, length=p.roller_length)
-    comps = [
+    return [
         Component("cross-roller-inner-bottom", p, label="inner-bottom"),
         Component("cross-roller-inner-top", p, _flip(p.inner_top_z), label="inner-top"),
         Component("cross-roller-outer", p, _flip(p.height), label="outer"),
+        *_rollers(p),
     ]
-    step = 360 / p.roller_count
-    for i in range(p.roller_count):
-        loc = roller_location(rw, roller.length, i * step, crossed=bool(i % 2), z_c=p.z_c)
-        comps.append(Component("cross-roller", roller, loc, label=f"roller-{i:02d}"))
-    return comps
+
+
+# --- plain bearing parts --------------------------------------------------------------
+
+
+def _plain_inner(p: CrossRollerPlainParams) -> tuple[Part, Part]:
+    rw, b = p.raceway, p.bore_d / 2
+    section = _chamfered_rect(b, rw.r - p.gap / 2, 0, p.height, "il ih", c=p.chamfer)
+    return _inner_halves(p, section)
+
+
+@part(
+    "cross-roller-plain-inner-bottom",
+    CrossRollerPlainParams,
+    summary="Plain crossed-roller bearing: lower inner race half (glued to top)",
+    tags=("bearing",),
+    variants=PLAIN_VARIANTS,
+)
+def build_plain_inner_bottom(p: CrossRollerPlainParams) -> Part:
+    return _plain_inner(p)[0]
+
+
+@part(
+    "cross-roller-plain-inner-top",
+    CrossRollerPlainParams,
+    summary="Plain crossed-roller bearing: upper inner race half (glued to bottom)",
+    tags=("bearing",),
+    variants=PLAIN_VARIANTS,
+)
+def build_plain_inner_top(p: CrossRollerPlainParams) -> Part:
+    return _flip(p.height) * _plain_inner(p)[1]
+
+
+@part(
+    "cross-roller-plain-outer",
+    CrossRollerPlainParams,
+    summary="Plain crossed-roller bearing: outer race (fits a housing bore)",
+    tags=("bearing",),
+    variants=PLAIN_VARIANTS,
+)
+def build_plain_outer(p: CrossRollerPlainParams) -> Part:
+    rw = p.raceway
+    section = _chamfered_rect(rw.r + p.gap / 2, p.od / 2, 0, p.height, "ol oh", c=p.chamfer)
+    section -= rw.channel(p.z_c)
+    return _revolve(section)
+
+
+@assembly(
+    "cross-roller-bearing-plain",
+    CrossRollerPlainParams,
+    summary="Plain crossed-roller bearing (no flanges or holes), like a commercial one",
+    tags=("bearing",),
+    variants=PLAIN_VARIANTS,
+)
+def plain_bearing(p: CrossRollerPlainParams) -> list[Component]:
+    return [
+        Component("cross-roller-plain-inner-bottom", p, label="inner-bottom"),
+        Component("cross-roller-plain-inner-top", p, _flip(p.height), label="inner-top"),
+        Component("cross-roller-plain-outer", p, label="outer"),
+        *_rollers(p),
+    ]

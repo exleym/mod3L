@@ -14,6 +14,7 @@ from mod3l.parts.cross_roller_bearing import (
     CrossRollerArcParams,
     CrossRollerBearingParams,
     CrossRollerParams,
+    CrossRollerPlainParams,
     Raceway,
     pitch_d,
     roller_location,
@@ -40,7 +41,7 @@ def test_running_gap_exceeds_ring_shift():
     """Each roller set closes its full 2c along a 45° normal: rings shift ±2√2·c."""
     rw = Raceway(pitch_d=70, roller_d=8, clearance=0.2, land=2)
     assert rw.max_shift == pytest.approx(2 * math.sqrt(2) * 0.2)
-    assert rw.gap / 2 == pytest.approx(rw.max_shift + fit(Fit.LOOSE))
+    assert rw.gap == pytest.approx(rw.max_shift + fit(Fit.LOOSE))
 
 
 # --- roller -----------------------------------------------------------------------
@@ -167,7 +168,7 @@ def test_kit_roller_count_must_be_even():
         CrossRollerArcKitParams(roller_count=23)
 
 
-# --- flanged bearing --------------------------------------------------------------
+# --- bearings (flanged and plain) --------------------------------------------------------------
 
 ABOVE = (Align.CENTER, Align.CENTER, Align.MIN)
 BEARING = get_assembly("cross-roller-bearing")
@@ -176,10 +177,17 @@ INNER_BOTTOM = get("cross-roller-inner-bottom")
 INNER_TOP = get("cross-roller-inner-top")
 
 
-@pytest.fixture(scope="module")
-def assembled():
-    """Default bearing, assembled: {label: shape}."""
-    return {pl.label: pl.shape for pl in BEARING.build()}
+PLAIN = get_assembly("cross-roller-bearing-plain")
+PLAIN_OUTER = get("cross-roller-plain-outer")
+PLAIN_INNER_BOTTOM = get("cross-roller-plain-inner-bottom")
+
+
+@pytest.fixture(scope="module", params=["cross-roller-bearing", "cross-roller-bearing-plain"])
+def assembled(request):
+    """Each bearing (flanged, plain) with default params, assembled: (params, {label: shape})."""
+    asm = get_assembly(request.param)
+    p = asm.default_params()
+    return p, {pl.label: pl.shape for pl in asm.build(p)}
 
 
 def test_pitch_grows_with_roller_count():
@@ -210,8 +218,8 @@ def test_pitch_rejects_odd_roller_count():
 
 
 def test_assembled_envelope_is_round_numbers(assembled):
-    p = CrossRollerBearingParams()
-    races = [assembled["outer"], assembled["inner-bottom"], assembled["inner-top"]]
+    p, shapes = assembled
+    races = [shapes["outer"], shapes["inner-bottom"], shapes["inner-top"]]
     bb = races[0].bounding_box().add(races[1].bounding_box())
     assert pytest.approx((p.od, p.od, p.height), abs=1e-3) == (bb.size.X, bb.size.Y, bb.size.Z)
 
@@ -224,22 +232,23 @@ def test_bore_fits_a_one_inch_tube_snug():
 
 
 def test_every_roller_has_the_channel_clearance(assembled):
-    p = CrossRollerBearingParams()
-    for label, roller in assembled.items():
+    p, shapes = assembled
+    for label, roller in shapes.items():
         if label.startswith("roller"):
-            assert roller.distance_to(assembled["outer"]) == pytest.approx(p.clearance, abs=1e-3)
-            to_inner = min(roller.distance_to(assembled[k]) for k in ("inner-bottom", "inner-top"))
+            assert roller.distance_to(shapes["outer"]) == pytest.approx(p.clearance, abs=1e-3)
+            to_inner = min(roller.distance_to(shapes[k]) for k in ("inner-bottom", "inner-top"))
             assert to_inner == pytest.approx(p.clearance, abs=1e-3)
 
 
-def test_races_and_flanges_keep_the_running_gap(assembled):
-    p = CrossRollerBearingParams()
+def test_races_keep_exactly_the_running_gap(assembled):
+    p, shapes = assembled
     for inner in ("inner-bottom", "inner-top"):
-        assert assembled["outer"].distance_to(assembled[inner]) == pytest.approx(p.gap, abs=1e-3)
+        assert shapes["outer"].distance_to(shapes[inner]) == pytest.approx(p.gap, abs=1e-3)
 
 
 def test_inner_halves_seat_on_each_other(assembled):
-    gap = assembled["inner-bottom"].distance_to(assembled["inner-top"])
+    _, shapes = assembled
+    gap = shapes["inner-bottom"].distance_to(shapes["inner-top"])
     assert gap == pytest.approx(0, abs=1e-6)
 
 
@@ -253,32 +262,32 @@ def test_inserts_present_on_both_faces():
 
 def test_glue_lip_fits_recess_without_interference(assembled):
     """The lip rises above the joint into the top half's recess; they share no volume."""
-    p = CrossRollerBearingParams()
-    lip_top = assembled["inner-bottom"].bounding_box().max.Z
+    p, shapes = assembled
+    lip_top = shapes["inner-bottom"].bounding_box().max.Z
     assert lip_top == pytest.approx(p.z_c + LIP_H, abs=1e-3)
-    shared = assembled["inner-bottom"] & assembled["inner-top"]
+    shared = shapes["inner-bottom"] & shapes["inner-top"]
     assert shared.volume == pytest.approx(0, abs=1e-3)
 
 
 @pytest.mark.parametrize("direction", [1, -1])
-def test_flanges_clear_the_other_race_at_full_axial_play(assembled, direction):
+def test_races_clear_each_other_at_full_axial_play(assembled, direction):
     """Regression: the first print's flange touched the other race under axial load.
 
     Push the outer race as far as the rollers allow; a loose fit must remain to both
-    inner halves (flange gap and race gap).
+    inner halves (flange gaps on the flanged bearing, race gap on both).
     """
-    p = CrossRollerBearingParams()
-    shifted = Pos(0, 0, direction * p.raceway.max_shift) * assembled["outer"]
+    p, shapes = assembled
+    shifted = Pos(0, 0, direction * p.raceway.max_shift) * shapes["outer"]
     for inner in ("inner-bottom", "inner-top"):
-        assert shifted.distance_to(assembled[inner]) >= fit(Fit.LOOSE) - 1e-6
+        assert shifted.distance_to(shapes[inner]) >= fit(Fit.LOOSE) - 1e-6
 
 
 def test_top_half_can_be_sanded_for_preload(assembled):
     """The recess clears the lip even with SAND_ALLOWANCE removed from the joint face."""
-    p = CrossRollerBearingParams()
+    p, shapes = assembled
     lip_zone = Pos(0, 0, p.z_c) * Cylinder(p.od, p.height, align=ABOVE)
-    lip = assembled["inner-bottom"] & lip_zone
-    sanded = Pos(0, 0, -(SAND_ALLOWANCE - 1e-3)) * assembled["inner-top"]
+    lip = shapes["inner-bottom"] & lip_zone
+    sanded = Pos(0, 0, -(SAND_ALLOWANCE - 1e-3)) * shapes["inner-top"]
     assert lip.volume > 0
     assert (sanded & lip).volume == pytest.approx(0, abs=1e-6)
 
@@ -302,3 +311,49 @@ def test_top_half_can_be_sanded_for_preload(assembled):
 def test_bearing_invalid_params(kw):
     with pytest.raises((ValueError, KeyError)):
         CrossRollerBearingParams(**kw)
+
+
+# --- plain bearing -----------------------------------------------------------------
+
+
+def test_plain_defaults_are_round_and_flush():
+    p = CrossRollerPlainParams()
+    assert (p.od, p.height, p.bore_d) == (60.0, 16.0, pytest.approx(hole_d(25.4, Fit.SNUG)))
+    assert_bbox(PLAIN_OUTER.build(p), (p.od, p.od, p.height))
+
+
+@pytest.mark.parametrize("z", ["bottom", "top"])
+def test_plain_bore_and_od_are_chamfered_on_both_faces(z):
+    """A point just inside each corner is cut away by the chamfer, kept without it."""
+    p = CrossRollerPlainParams()
+    zz = 0.1 if z == "bottom" else p.height - 0.1
+    c = p.chamfer
+    inner = {pl.label: pl.shape for pl in PLAIN.build(p)}
+    race = inner["inner-bottom"] if z == "bottom" else inner["inner-top"]
+    flat = {pl.label: pl.shape for pl in PLAIN.build(chamfer=0)}
+    flat_race = flat["inner-bottom"] if z == "bottom" else flat["inner-top"]
+    bore_corner = Vector(p.bore_d / 2 + c / 2, 0, zz)
+    od_corner = Vector(p.od / 2 - c / 2, 0, zz)
+    assert not race.is_inside(bore_corner) and flat_race.is_inside(bore_corner)
+    assert not inner["outer"].is_inside(od_corner) and flat["outer"].is_inside(od_corner)
+
+
+def test_plain_has_no_mounting_holes():
+    r = screw("M3").insert_d / 2
+    assert not has_cylinder(PLAIN_OUTER.build(), r)
+    assert not has_cylinder(PLAIN_INNER_BOTTOM.build(), r)
+
+
+@pytest.mark.parametrize(
+    "kw",
+    [
+        {"chamfer": -1.0},
+        {"chamfer": 8.0},  # would eat the race face
+        {"od": 55.0},  # outer race wall too thin for 16 rollers
+        {"bore": 30.0},
+        {"height": 12.0},  # no land above and below the channel
+    ],
+)
+def test_plain_invalid_params(kw):
+    with pytest.raises(ValueError):
+        CrossRollerPlainParams(**kw)
