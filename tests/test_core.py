@@ -235,3 +235,25 @@ def test_lookup_finds_parts_and_assemblies():
     assert isinstance(lookup("tolerance-gauge-kit"), AssemblySpec)
     with pytest.raises(KeyError):
         lookup("nope")
+
+
+@dataclass(frozen=True)
+class _DocBase:
+    a: int = 1
+    """Base field."""
+    b: int = 2
+    """Overridden below."""
+
+
+@dataclass(frozen=True)
+class _DocSub(_DocBase):
+    b: int = 3
+    """Subclass wins."""
+    c: int = 4
+    """Own field."""
+
+
+def test_field_docs_include_inherited_fields():
+    from mod3l.docgen import field_docs
+
+    assert field_docs(_DocSub) == {"a": "Base field.", "b": "Subclass wins.", "c": "Own field."}

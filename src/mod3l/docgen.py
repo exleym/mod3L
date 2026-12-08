@@ -23,7 +23,17 @@ from mod3l.core.render import render_views
 
 
 def field_docs(cls: type) -> dict[str, str]:
-    """Attribute docstrings (string literal right after a field) from a dataclass."""
+    """Attribute docstrings (string literal right after a field) from a dataclass,
+    including fields inherited from dataclass bases (a subclass's docstring wins)."""
+    docs: dict[str, str] = {}
+    for klass in reversed(cls.__mro__):
+        if hasattr(klass, "__dataclass_fields__"):
+            docs |= _own_field_docs(klass)
+    return docs
+
+
+def _own_field_docs(cls: type) -> dict[str, str]:
+    """Attribute docstrings declared in ``cls``'s own body."""
     try:
         tree = ast.parse(textwrap.dedent(inspect.getsource(cls)))
     except (OSError, TypeError):
