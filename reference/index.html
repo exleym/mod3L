@@ -1,0 +1,3448 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="CAD-as-code — parametric, tested, 3D-printable parts built with build123d">
+      
+      
+      
+        <link rel="canonical" href="https://exleym.github.io/mod3L/reference/">
+      
+      
+        <link rel="prev" href="../writing-parts/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>API reference - mod3l</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#api-reference" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="mod3l" class="md-header__button md-logo" aria-label="mod3l" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            mod3l
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              API reference
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/exleym/mod3L" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="mod3l" class="md-nav__button md-logo" aria-label="mod3l" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    mod3l
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/exleym/mod3L" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../parts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../editor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Editor setup (VS Code)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai-workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Working with Claude
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../printing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Printing & calibration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../writing-parts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing a part
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#mod3l.core.registry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        registry
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="registry">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.registry.Spec" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spec
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Spec">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.registry.Spec.make_params" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        make_params
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.registry.Spec.resolve_params" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        resolve_params
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.registry.Spec.all_variants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        all_variants
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.registry.PartSpec" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PartSpec
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="PartSpec">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.registry.PartSpec.build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        build
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.registry.part" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        part
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.registry.discover" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        discover
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.registry.get" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        get
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mod3l.core.assembly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        assembly
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="assembly">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.assembly.Component" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Component
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Component">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.assembly.Component.part" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        part
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.assembly.Component.params" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        params
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.assembly.Component.location" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        location
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.assembly.Component.label" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        label
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.assembly.Placed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Placed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.assembly.AssemblySpec" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AssemblySpec
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="AssemblySpec">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.assembly.AssemblySpec.build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        build
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.assembly.bom" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        bom
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.assembly.assembly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        assembly
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.assembly.lookup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        lookup
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mod3l.core.printing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        printing
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="printing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.printing.Printer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Printer
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Printer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.printing.Printer.min_wall" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        min_wall
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.printing.Printer.min_feature" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        min_feature
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.printing.Fit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.printing.fit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.printing.hole_d" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        hole_d
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.printing.pin_d" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pin_d
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mod3l.core.features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        features
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="features">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.features.teardrop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        teardrop
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.features.hex_pocket" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        hex_pocket
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.features.clearance_label" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clearance_label
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mod3l.core.checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        checks
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="checks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.checks.PartReport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PartReport
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="PartReport">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.checks.PartReport.mass_g" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mass_g
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.checks.overhang_area" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        overhang_area
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.checks.interferences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        interferences
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mod3l.core.export" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        export
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="export">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.export.export_part" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        export_part
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mod3l.core.render" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        render
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="render">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.render.Camera" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Camera
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Camera">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.render.Camera.axis_label" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        axis_label
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.render.section" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        section
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.render.render_views" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        render_views
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mod3l.testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        testing
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="testing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.testing.assert_bbox" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        assert_bbox
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.testing.assert_printable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        assert_printable
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.testing.cylinder_radii" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cylinder_radii
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#mod3l.core.registry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        registry
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="registry">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.registry.Spec" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spec
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Spec">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.registry.Spec.make_params" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        make_params
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.registry.Spec.resolve_params" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        resolve_params
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.registry.Spec.all_variants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        all_variants
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.registry.PartSpec" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PartSpec
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="PartSpec">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.registry.PartSpec.build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        build
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.registry.part" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        part
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.registry.discover" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        discover
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.registry.get" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        get
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mod3l.core.assembly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        assembly
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="assembly">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.assembly.Component" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Component
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Component">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.assembly.Component.part" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        part
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.assembly.Component.params" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        params
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.assembly.Component.location" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        location
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.assembly.Component.label" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        label
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.assembly.Placed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Placed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.assembly.AssemblySpec" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AssemblySpec
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="AssemblySpec">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.assembly.AssemblySpec.build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        build
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.assembly.bom" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        bom
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.assembly.assembly" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        assembly
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.assembly.lookup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        lookup
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mod3l.core.printing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        printing
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="printing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.printing.Printer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Printer
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Printer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.printing.Printer.min_wall" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        min_wall
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.printing.Printer.min_feature" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        min_feature
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.printing.Fit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.printing.fit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.printing.hole_d" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        hole_d
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.printing.pin_d" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pin_d
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mod3l.core.features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        features
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="features">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.features.teardrop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        teardrop
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.features.hex_pocket" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        hex_pocket
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.features.clearance_label" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clearance_label
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mod3l.core.checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        checks
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="checks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.checks.PartReport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PartReport
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="PartReport">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.checks.PartReport.mass_g" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        mass_g
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.checks.overhang_area" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        overhang_area
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.checks.interferences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        interferences
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mod3l.core.export" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        export
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="export">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.export.export_part" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        export_part
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mod3l.core.render" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        render
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="render">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.render.Camera" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Camera
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Camera">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.render.Camera.axis_label" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        axis_label
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.render.section" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        section
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.core.render.render_views" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        render_views
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mod3l.testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        testing
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="testing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.testing.assert_bbox" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        assert_bbox
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.testing.assert_printable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        assert_printable
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mod3l.testing.cylinder_radii" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cylinder_radii
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="api-reference">API reference<a class="headerlink" href="#api-reference" title="Permanent link">&para;</a></h1>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="mod3l.core.registry" class="doc doc-heading">
+            <code>mod3l.core.registry</code>
+
+
+<a href="#mod3l.core.registry" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Part registry.</p>
+<p>Every printable part in <code>mod3l.parts</code> registers itself with :func:<code>part</code>. The
+registry is what makes the CLI, the generic test suite, and the docs generator
+work without anyone maintaining a list by hand.</p>
+<p>A part is:</p>
+<ul>
+<li>a <strong>frozen dataclass</strong> of parameters (all fields have defaults, units in mm), and</li>
+<li>a <strong>builder function</strong> <code>(params) -&gt; build123d.Part</code>.</li>
+</ul>
+<p>Example::</p>
+<div class="highlight"><pre><span></span><code>@dataclass(frozen=True)
+class SpacerParams:
+    outer_d: float = 10.0
+    height: float = 5.0
+
+@part("spacer", SpacerParams, summary="Round spacer")
+def build(p: SpacerParams) -&gt; Part:
+    return Cylinder(p.outer_d / 2, p.height)
+</code></pre></div>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mod3l.core.registry.Spec" class="doc doc-heading">
+            <code>Spec</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mod3l.core.registry.Spec" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Metadata + params handling shared by parts and assemblies.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mod3l.core.registry.Spec.make_params" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">make_params</span><span class="p">(</span><span class="n">overrides</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#mod3l.core.registry.Spec.make_params" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Build a params instance, coercing string overrides (from the CLI) to field types.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mod3l.core.registry.Spec.resolve_params" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">resolve_params</span><span class="p">(</span><span class="n">params</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">overrides</span><span class="p">)</span></code>
+
+<a href="#mod3l.core.registry.Spec.resolve_params" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>A params instance from <code>params</code> and/or keyword overrides.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mod3l.core.registry.Spec.all_variants" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">all_variants</span><span class="p">()</span></code>
+
+<a href="#mod3l.core.registry.Spec.all_variants" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p><code>{variant_name: params}</code> including <code>"default"</code>.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mod3l.core.registry.PartSpec" class="doc doc-heading">
+            <code>PartSpec</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mod3l.core.registry.PartSpec" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Spec
+
+
+  
+      dataclass
+   (mod3l.core.registry.Spec)" href="#mod3l.core.registry.Spec">Spec</a></code></p>
+
+
+
+        <p>A registered printable part: <code>builder(params) -&gt; Part</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mod3l.core.registry.PartSpec.build" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">build</span><span class="p">(</span><span class="n">params</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">overrides</span><span class="p">)</span></code>
+
+<a href="#mod3l.core.registry.PartSpec.build" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Build the part from a params instance and/or keyword overrides.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mod3l.core.registry.part" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">part</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">params_cls</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">summary</span><span class="o">=</span><span class="s1">''</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="p">(),</span> <span class="n">variants</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#mod3l.core.registry.part" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Decorator registering a part builder. Returns the builder unchanged.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mod3l.core.registry.discover" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">discover</span><span class="p">(</span><span class="n">package</span><span class="o">=</span><span class="s1">'mod3l.parts'</span><span class="p">)</span></code>
+
+<a href="#mod3l.core.registry.discover" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Import every module under <code>package</code> so their <code>@part</code> decorators run.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mod3l.core.registry.get" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span></code>
+
+<a href="#mod3l.core.registry.get" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Look up a part by registered name, or by the path of the module that defines it.</p>
+<p>Accepting a path lets editor tasks pass the open file (<code>${file}</code> in VS Code) without
+knowing the part name. A path must resolve to a module under <code>mod3l.parts</code> that
+registers exactly one part; for multi-part modules, use the part name.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="mod3l.core.assembly" class="doc doc-heading">
+            <code>mod3l.core.assembly</code>
+
+
+<a href="#mod3l.core.assembly" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Assemblies: registered parts placed together, for viewing, rendering and fit tests.</p>
+<p>An assembly never owns geometry. Its builder returns :class:<code>Component</code> entries that
+point at <strong>registered parts</strong> (name + params) and say where each one goes, so the
+assembly shows exactly the geometry that gets printed, tested and exported.</p>
+<p>Example::</p>
+<div class="highlight"><pre><span></span><code>@dataclass(frozen=True)
+class KitParams:
+    hole: int = 4
+
+@assembly("tolerance-gauge-kit", KitParams, summary="Pin seated in the gauge")
+def kit(p: KitParams) -&gt; list[Component]:
+    return [
+        Component("tolerance-gauge", ToleranceGaugeParams(), Pos(0, 0, 6)),
+        Component("tolerance-gauge-pin", ToleranceGaugePinParams()),
+    ]
+</code></pre></div>
+<p>Each part keeps its own print orientation (resting on Z=0); the component's
+<code>location</code> moves it into its assembled position. In Fusion terms this is an
+assembly of linked components with fixed joints; there are no joints or constraints
+here, just placements computed from the same params the parts use.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mod3l.core.assembly.Component" class="doc doc-heading">
+            <code>Component</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mod3l.core.assembly.Component" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>One placed instance of a registered part.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="mod3l.core.assembly.Component.part" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">part</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#mod3l.core.assembly.Component.part" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Registered part name.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="mod3l.core.assembly.Component.params" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">params</span> <span class="o">=</span> <span class="kc">None</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#mod3l.core.assembly.Component.params" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Params for that part (<code>None</code> = the part's defaults).</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="mod3l.core.assembly.Component.location" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">location</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">Location</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#mod3l.core.assembly.Component.location" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Where the part goes, relative to its print orientation.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="mod3l.core.assembly.Component.label" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">label</span> <span class="o">=</span> <span class="s1">''</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#mod3l.core.assembly.Component.label" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Instance label shown in the viewer (defaults to the part name).</p>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mod3l.core.assembly.Placed" class="doc doc-heading">
+            <code>Placed</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mod3l.core.assembly.Placed" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>A built component: its shape is already moved into place.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mod3l.core.assembly.AssemblySpec" class="doc doc-heading">
+            <code>AssemblySpec</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mod3l.core.assembly.AssemblySpec" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="Spec
+
+
+  
+      dataclass
+   (mod3l.core.registry.Spec)" href="#mod3l.core.registry.Spec">Spec</a></code></p>
+
+
+
+        <p>A registered assembly: <code>builder(params) -&gt; list[Component]</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mod3l.core.assembly.AssemblySpec.build" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">build</span><span class="p">(</span><span class="n">params</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">overrides</span><span class="p">)</span></code>
+
+<a href="#mod3l.core.assembly.AssemblySpec.build" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Build every component in place. Identical (part, params) pairs build once.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mod3l.core.assembly.bom" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">bom</span><span class="p">(</span><span class="n">placed</span><span class="p">)</span></code>
+
+<a href="#mod3l.core.assembly.bom" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Bill of materials: how many of each distinct (part, params) to print.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mod3l.core.assembly.assembly" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">assembly</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">params_cls</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">summary</span><span class="o">=</span><span class="s1">''</span><span class="p">,</span> <span class="n">tags</span><span class="o">=</span><span class="p">(),</span> <span class="n">variants</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#mod3l.core.assembly.assembly" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Decorator registering an assembly builder. Returns the builder unchanged.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mod3l.core.assembly.lookup" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">lookup</span><span class="p">(</span><span class="n">name</span><span class="p">)</span></code>
+
+<a href="#mod3l.core.assembly.lookup" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>A part (by name or module path) or an assembly (by name).</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="mod3l.core.printing" class="doc doc-heading">
+            <code>mod3l.core.printing</code>
+
+
+<a href="#mod3l.core.printing" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Printer profile and FDM design rules.</p>
+<p>Calibrate these once against <em>your</em> printer + filament (print a tolerance test,
+measure, update) and every part in the repo inherits the numbers. Parts should
+never hard-code clearances; they should ask for <code>fit(...)</code> or <code>PRINTER.*</code>.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mod3l.core.printing.Printer" class="doc doc-heading">
+            <code>Printer</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mod3l.core.printing.Printer" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="mod3l.core.printing.Printer.min_wall" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">min_wall</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#mod3l.core.printing.Printer.min_wall" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Thinnest wall that slices to at least two perimeters.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="mod3l.core.printing.Printer.min_feature" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">min_feature</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#mod3l.core.printing.Printer.min_feature" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Smallest XY feature worth modelling.</p>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mod3l.core.printing.Fit" class="doc doc-heading">
+            <code>Fit</code>
+
+
+<a href="#mod3l.core.printing.Fit" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="enum.StrEnum">StrEnum</span></code></p>
+
+
+
+        <p>Named clearance classes (per side, i.e. radial for holes/pins).</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mod3l.core.printing.fit" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">fit</span><span class="p">(</span><span class="n">fit_class</span><span class="p">)</span></code>
+
+<a href="#mod3l.core.printing.fit" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Per-side clearance (mm) for a fit class.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mod3l.core.printing.hole_d" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">hole_d</span><span class="p">(</span><span class="n">nominal_d</span><span class="p">,</span> <span class="n">fit_class</span><span class="o">=</span><span class="n">Fit</span><span class="o">.</span><span class="n">SLIDING</span><span class="p">)</span></code>
+
+<a href="#mod3l.core.printing.hole_d" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Diameter to model a hole that accepts a pin/shaft of <code>nominal_d</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mod3l.core.printing.pin_d" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">pin_d</span><span class="p">(</span><span class="n">nominal_d</span><span class="p">,</span> <span class="n">fit_class</span><span class="o">=</span><span class="n">Fit</span><span class="o">.</span><span class="n">SLIDING</span><span class="p">)</span></code>
+
+<a href="#mod3l.core.printing.pin_d" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Diameter to model a pin that goes into a hole of <code>nominal_d</code>.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="mod3l.core.features" class="doc doc-heading">
+            <code>mod3l.core.features</code>
+
+
+<a href="#mod3l.core.features" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Reusable FDM-friendly features (algebra-mode helpers returning Sketch/Part).</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mod3l.core.features.teardrop" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">teardrop</span><span class="p">(</span><span class="n">radius</span><span class="p">)</span></code>
+
+<a href="#mod3l.core.features.teardrop" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Circle with a 45° point toward local +Y, centered on the origin.</p>
+<p>Use for holes whose axis is horizontal in print orientation: the pointed top
+prints without support where a round hole would sag. Orient the sketch's
+plane so local +Y maps to world +Z (e.g. <code>Plane.YZ</code> or <code>Plane.XZ</code>).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mod3l.core.features.hex_pocket" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">hex_pocket</span><span class="p">(</span><span class="n">across_flats</span><span class="p">)</span></code>
+
+<a href="#mod3l.core.features.hex_pocket" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Hexagon sized by across-flats (nut traps). Flats parallel to local X.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mod3l.core.features.clearance_label" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">clearance_label</span><span class="p">(</span><span class="n">clearance</span><span class="p">)</span></code>
+
+<a href="#mod3l.core.features.clearance_label" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Per-side clearance (mm) → engraved label in hundredths of a mm: 0.15 → "15".</p>
+<p>The unit of <code>printing.CLEARANCE</code>, so a printed test piece reads straight across.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="mod3l.core.checks" class="doc doc-heading">
+            <code>mod3l.core.checks</code>
+
+
+<a href="#mod3l.core.checks" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Geometry + printability checks.</p>
+<p>:func:<code>analyze</code> produces a :class:<code>PartReport</code> that the CLI prints, the hooks use
+for fast feedback, and the generic test-suite asserts on. Errors mean "this will
+not slice / not fit"; warnings mean "look at this before printing".</p>
+<p>Convention: parts are modelled <strong>in print orientation</strong>, Z up, resting on Z=0.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mod3l.core.checks.PartReport" class="doc doc-heading">
+            <code>PartReport</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mod3l.core.checks.PartReport" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mod3l.core.checks.PartReport.mass_g" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">mass_g</span><span class="p">(</span><span class="n">density_g_cm3</span><span class="o">=</span><span class="mf">1.24</span><span class="p">,</span> <span class="n">infill</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span></code>
+
+<a href="#mod3l.core.checks.PartReport.mass_g" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Rough mass (PLA ≈ 1.24 g/cm³). <code>infill</code> is a crude solid fraction.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mod3l.core.checks.overhang_area" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">overhang_area</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">angle_deg</span><span class="o">=</span><span class="n">OVERHANG_ANGLE_DEG</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span></code>
+
+<a href="#mod3l.core.checks.overhang_area" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Area (mm²) of downward-facing surface steeper than <code>angle_deg</code> from vertical,
+excluding faces lying on the build plate.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mod3l.core.checks.interferences" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">interferences</span><span class="p">(</span><span class="n">shapes</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="n">INTERFERENCE_TOL_MM3</span><span class="p">)</span></code>
+
+<a href="#mod3l.core.checks.interferences" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Pairs of labelled shapes whose solids overlap by more than <code>tol</code> mm³.</p>
+<p>Bounding boxes are compared first, so only nearby pairs pay for a boolean.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="mod3l.core.export" class="doc doc-heading">
+            <code>mod3l.core.export</code>
+
+
+<a href="#mod3l.core.export" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Exporters: STEP (CAD exchange), STL / 3MF (slicers).</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mod3l.core.export.export_part" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">export_part</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">stem</span><span class="p">,</span> <span class="n">formats</span><span class="o">=</span><span class="n">FORMATS</span><span class="p">,</span> <span class="n">out_dir</span><span class="o">=</span><span class="n">EXPORT_DIR</span><span class="p">)</span></code>
+
+<a href="#mod3l.core.export.export_part" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Export <code>shape</code> as <code>out_dir/stem.&lt;fmt&gt;</code> for each format. Returns written paths.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="mod3l.core.render" class="doc doc-heading">
+            <code>mod3l.core.render</code>
+
+
+<a href="#mod3l.core.render" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Headless multi-view PNG rendering.</p>
+<p>Why this exists: the interactive viewer (OCP CAD Viewer) is for humans. An AI
+agent iterating on geometry needs a <em>file</em> it can look at. <code>render_views</code>
+draws iso / front / right / top / back / bottom views with a tiny numpy z-buffer
+rasterizer (correct occlusion, no GPU/VTK), overlays BREP edges and silhouettes
+CAD-style, and labels orthographic views with real mm coordinates, so it works
+in CI, in docs builds and in agent sessions.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="mod3l.core.render.Camera" class="doc doc-heading">
+            <code>Camera</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#mod3l.core.render.Camera" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="mod3l.core.render.Camera.axis_label" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">axis_label</span><span class="p">(</span><span class="n">v</span><span class="p">)</span></code>
+
+<a href="#mod3l.core.render.Camera.axis_label" class="headerlink" title="Permanent link">&para;</a></h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>'X', '-Y', ... if <code>v</code> is world-axis aligned, else None.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mod3l.core.render.section" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">section</span><span class="p">(</span><span class="n">shapes</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="s1">'Y'</span><span class="p">)</span></code>
+
+<a href="#mod3l.core.render.section" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Cut away the half nearest the front camera (<code>-axis</code> side), keeping <code>axis &gt;= 0</code>.</p>
+<p>The cut faces then face the front (-Y) view, like a half-section drawing.
+Shapes entirely on the removed side are dropped.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mod3l.core.render.render_views" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">render_views</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s1">''</span><span class="p">,</span> <span class="n">views</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">size_px</span><span class="o">=</span><span class="mi">1500</span><span class="p">,</span> <span class="n">colors</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#mod3l.core.render.render_views" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Render <code>shape</code> (or several, e.g. an assembly) to a grid PNG at <code>path</code>.</p>
+<p><code>colors</code> gives one RGB colour per shape; by default they cycle :data:<code>PALETTE</code>.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<h2 id="mod3l.testing" class="doc doc-heading">
+            <code>mod3l.testing</code>
+
+
+<a href="#mod3l.testing" class="headerlink" title="Permanent link">&para;</a></h2>
+
+    <div class="doc doc-contents first">
+
+        <p>Assertion helpers for part tests. Import in tests: <code>from mod3l.testing import *</code>.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mod3l.testing.assert_bbox" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">assert_bbox</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="n">TOL</span><span class="p">)</span></code>
+
+<a href="#mod3l.testing.assert_bbox" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Assert bounding-box size (X, Y, Z) in mm.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mod3l.testing.assert_printable" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">assert_printable</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s1">'part'</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">single_solid</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code>
+
+<a href="#mod3l.testing.assert_printable" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Assert no check errors (valid, manifold, fits printer) and optionally one solid.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="mod3l.testing.cylinder_radii" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">cylinder_radii</span><span class="p">(</span><span class="n">shape</span><span class="p">)</span></code>
+
+<a href="#mod3l.testing.cylinder_radii" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Sorted unique radii of all cylindrical faces (holes and bosses), rounded to 1µm.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "content.code.copy", "search.highlight"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

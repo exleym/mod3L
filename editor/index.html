@@ -1,0 +1,1013 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="CAD-as-code — parametric, tested, 3D-printable parts built with build123d">
+      
+      
+      
+        <link rel="canonical" href="https://exleym.github.io/mod3L/editor/">
+      
+      
+        <link rel="prev" href="../workflow/">
+      
+      
+        <link rel="next" href="../ai-workflow/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Editor setup (VS Code) - mod3l</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#editor-setup-vs-code" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="mod3l" class="md-header__button md-logo" aria-label="mod3l" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            mod3l
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Editor setup (VS Code)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/exleym/mod3L" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="mod3l" class="md-nav__button md-logo" aria-label="mod3l" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    mod3l
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/exleym/mod3L" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../parts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Editor setup (VS Code)
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Editor setup (VS Code)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#whats-committed-vs-personal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What's committed vs personal
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-viewer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The viewer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tasks-cmdshiftp-tasks-run-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tasks (Cmd+Shift+P → Tasks: Run Task)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#debugging-geometry-f5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Debugging geometry (F5)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scratch-scripts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scratch scripts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting-the-viewer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting the viewer
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai-workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Working with Claude
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../printing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Printing & calibration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../writing-parts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing a part
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#whats-committed-vs-personal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What's committed vs personal
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-viewer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The viewer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tasks-cmdshiftp-tasks-run-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tasks (Cmd+Shift+P → Tasks: Run Task)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#debugging-geometry-f5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Debugging geometry (F5)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scratch-scripts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scratch scripts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting-the-viewer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting the viewer
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="editor-setup-vs-code">Editor setup (VS Code)<a class="headerlink" href="#editor-setup-vs-code" title="Permanent link">&para;</a></h1>
+<p>Any editor works with the CLI. VS Code is the recommended one because the
+<strong>OCP CAD Viewer</strong> extension docks a live 3D viewer next to the code, and because the
+debugger and viewer work together: you can stop inside a builder and look at the
+half-built geometry.</p>
+<h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>brew<span class="w"> </span>install<span class="w"> </span>--cask<span class="w"> </span>visual-studio-code<span class="w">      </span><span class="c1"># also links the `code` CLI</span>
+code<span class="w"> </span>--install-extension<span class="w"> </span>bernhard-42.ocp-cad-viewer<span class="w"> </span><span class="se">\</span>
+<span class="w">     </span>--install-extension<span class="w"> </span>ms-python.python<span class="w"> </span>--install-extension<span class="w"> </span>ms-python.vscode-pylance<span class="w"> </span><span class="se">\</span>
+<span class="w">     </span>--install-extension<span class="w"> </span>charliermarsh.ruff<span class="w"> </span>--install-extension<span class="w"> </span>tamasfe.even-better-toml
+uv<span class="w"> </span>sync
+code<span class="w"> </span>.
+</code></pre></div>
+<p>When you open the folder, VS Code offers the workspace's recommended extensions
+(<code>.vscode/extensions.json</code>), so the <code>--install-extension</code> line is optional. The cask is
+marked <em>auto-updates</em>: VS Code updates itself, and <code>brew upgrade</code> leaves it alone unless
+you pass <code>--greedy</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Interpreter</p>
+<p>The workspace points at <code>.venv/bin/python</code> (created by <code>uv sync</code>). If Pylance shows
+unresolved <code>build123d</code> imports, run <strong>Python: Select Interpreter</strong> and pick <code>.venv</code>.
+Dependencies are managed by uv only: if the OCP extension offers to install
+<code>ocp_vscode</code> or other packages for you, decline. They're already in the dev group.</p>
+</div>
+<h2 id="whats-committed-vs-personal">What's committed vs personal<a class="headerlink" href="#whats-committed-vs-personal" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>committed in <code>.vscode/</code></th>
+<th>yours (user settings / a Profile)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>extensions.json</code>: required extensions</td>
+<td>theme, fonts, keymap</td>
+</tr>
+<tr>
+<td><code>settings.json</code>: interpreter, ruff-on-save, pytest, excludes</td>
+<td>personal extensions (GitLens, Error Lens, …)</td>
+</tr>
+<tr>
+<td><code>tasks.json</code>: mod3l / test / lint tasks</td>
+<td><code>keybindings.json</code> (per-user by design)</td>
+</tr>
+<tr>
+<td><code>launch.json</code>: debug configs</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Consider making a <strong>Profile</strong> for this work: <strong>Profiles: New Profile…</strong>, or
+<code>code --profile CAD .</code>. A profile has its own extensions, settings and keybindings, so
+this setup stays lean and separate from anything else you use VS Code for.</p>
+<p>Coming from IntelliJ/PyCharm:</p>
+<ul>
+<li><strong>IntelliJ IDEA Keybindings</strong> (<code>k--kato.intellij-idea-keybindings</code>) maps the familiar
+  shortcuts. Double-Shift search becomes Cmd+P / Cmd+Shift+P.</li>
+<li><strong>GitLens</strong> gets you close to IntelliJ's blame, history and compare.</li>
+<li>Run configurations ≈ <code>launch.json</code>; external tools / Makefile runner ≈ <code>tasks.json</code>.</li>
+</ul>
+<h2 id="the-viewer">The viewer<a class="headerlink" href="#the-viewer" title="Permanent link">&para;</a></h2>
+<p>Open the panel with <strong>OCP CAD Viewer: Open Viewer</strong> from the command palette. It listens
+on port 3939, and anything that calls <code>ocp_vscode.show()</code> draws into it: <code>mod3l show</code>,
+the tasks below, the debugger, scratch scripts. The standalone browser viewer
+(<code>make viewer</code>) uses the same port, so run one or the other, not both.</p>
+<h2 id="tasks-cmdshiftp-tasks-run-task">Tasks (Cmd+Shift+P → <em>Tasks: Run Task</em>)<a class="headerlink" href="#tasks-cmdshiftp-tasks-run-task" title="Permanent link">&para;</a></h2>
+<p>"Current part" tasks pass the open file; <code>mod3l</code> accepts a part module's path in place
+of the part name. Modules that register several parts need the name.</p>
+<table>
+<thead>
+<tr>
+<th>task</th>
+<th>does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>mod3l: check current part</strong> (Cmd+Shift+B)</td>
+<td><code>mod3l check &lt;file&gt; --all-variants</code></td>
+</tr>
+<tr>
+<td>mod3l: show current part in viewer</td>
+<td><code>mod3l show &lt;file&gt;</code></td>
+</tr>
+<tr>
+<td>mod3l: show current part variant…</td>
+<td>prompts for a variant name</td>
+</tr>
+<tr>
+<td>mod3l: render current part (PNG)</td>
+<td>six-view render, opened in an editor tab</td>
+</tr>
+<tr>
+<td>mod3l: export current part</td>
+<td>STEP + STL + 3MF → <code>build/exports/</code></td>
+</tr>
+<tr>
+<td>mod3l: check all parts</td>
+<td><code>make check</code></td>
+</tr>
+<tr>
+<td>test: fast / test: all</td>
+<td>pytest (the Testing sidebar also works: click ▶ or 🐞 per test)</td>
+</tr>
+<tr>
+<td>lint: fix + format</td>
+<td><code>make fmt</code></td>
+</tr>
+<tr>
+<td>viewer: standalone / docs: serve</td>
+<td>background servers</td>
+</tr>
+</tbody>
+</table>
+<p>To bind tasks to keys, add entries to your <strong>user</strong> <code>keybindings.json</code>
+(<strong>Preferences: Open Keyboard Shortcuts (JSON)</strong>):</p>
+<div class="highlight"><pre><span></span><code><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nt">"key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cmd+alt+v"</span><span class="p">,</span><span class="w"> </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"workbench.action.tasks.runTask"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="s2">"mod3l: show current part in viewer"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nt">"key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cmd+alt+r"</span><span class="p">,</span><span class="w"> </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"workbench.action.tasks.runTask"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="s2">"mod3l: render current part (PNG)"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nt">"key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cmd+alt+t"</span><span class="p">,</span><span class="w"> </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"workbench.action.tasks.test"</span><span class="w"> </span><span class="p">}</span>
+<span class="p">]</span>
+</code></pre></div>
+<h2 id="debugging-geometry-f5">Debugging geometry (F5)<a class="headerlink" href="#debugging-geometry-f5" title="Permanent link">&para;</a></h2>
+<p>With a part module open, <strong>F5 → "mod3l: debug current part → viewer"</strong> builds it under
+the debugger and sends the result to the viewer. To see intermediate state, set a
+breakpoint in the builder and run this in the Debug Console:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ocp_vscode</span><span class="w"> </span><span class="kn">import</span> <span class="n">show</span>
+
+<span class="n">show</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">part</span><span class="p">)</span>  <span class="c1"># builder mode: everything the BuildPart has so far</span>
+<span class="n">show</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">cutter</span><span class="p">)</span>  <span class="c1"># algebra mode: any intermediate shapes, side by side</span>
+</code></pre></div>
+<p>This is the closest thing to scrubbing the Fusion timeline, and the fastest way to
+diagnose a boolean that removed the wrong material or a fillet that fails
+(<code>StdFail_NotDone</code>). The second config, <em>debug current part check</em>, sets
+<code>justMyCode: false</code> so you can step into build123d itself.</p>
+<h2 id="scratch-scripts">Scratch scripts<a class="headerlink" href="#scratch-scripts" title="Permanent link">&para;</a></h2>
+<p><code>scratch/</code> is gitignored. Use it for exploration before something becomes a part:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># scratch/try.py</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ocp_vscode</span><span class="w"> </span><span class="kn">import</span> <span class="n">show</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mod3l.core.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">get</span>
+
+<span class="n">show</span><span class="p">(</span><span class="n">get</span><span class="p">(</span><span class="s2">"l-bracket"</span><span class="p">)</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mi">30</span><span class="p">))</span>
+</code></pre></div>
+<p>Run it with <strong>F5 → "Python: current file"</strong>, or <code>uv run python scratch/try.py</code>.</p>
+<h2 id="troubleshooting-the-viewer">Troubleshooting the viewer<a class="headerlink" href="#troubleshooting-the-viewer" title="Permanent link">&para;</a></h2>
+<p><strong><code>mod3l show</code> says "No OCP CAD Viewer listening".</strong> Opening the OCP sidebar does not
+start the viewer. In the sidebar's <em>Viewer Manager</em>, a <code>STOPPED</code> entry means no viewer
+server is running. Start it with <strong>OCP CAD Viewer: Open Viewer</strong> from the command palette,
+or the start (▶) action on that entry, and wait for the 3D panel to open. Then check it is
+up with <code>lsof -nP -iTCP:3939 -sTCP:LISTEN</code>.</p>
+<p>If it still won't start:</p>
+<ul>
+<li><strong>Interpreter:</strong> the extension uses the Python interpreter VS Code has selected for
+  the workspace. Run <strong>Python: Select Interpreter</strong> → <code>./.venv/bin/python</code>.</li>
+<li><strong>Logs:</strong> View → Output, then pick <em>OCP CAD Viewer</em> in the dropdown.</li>
+<li><strong>Port clash:</strong> only one viewer can own :3939. Stop <code>make viewer</code> if it's running, or
+  point the client at another port with <code>mod3l show &lt;part&gt; --port N</code> or <code>OCP_PORT=N</code>.</li>
+<li><strong>Fallback:</strong> <code>make viewer</code> and the browser tab work the same way, without the extension.</li>
+</ul>
+<p><code>~/.ocpvscode</code> is the registry of viewers the client knows about. Stale entries are
+harmless, because only ports that are actually listening are used.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "content.code.copy", "search.highlight"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
