@@ -51,7 +51,14 @@ def test_export_and_render(tmp_path):
     assert png.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
 
 
-def test_docs_generation(tmp_path):
+def test_docs_generation(tmp_path, monkeypatch):
+    # One part exercises every step (page, renders, downloads, index). Generating the whole
+    # catalogue here took minutes and grows with every part; the docs workflow does that.
+    from mod3l import docgen
+    from mod3l.core import get
+
+    only = {"l-bracket": get("l-bracket")}
+    monkeypatch.setattr(docgen.registry, "all_parts", lambda: only)
     res = runner.invoke(app, ["docs", "--out", str(tmp_path)])
     assert res.exit_code == 0, res.output
     page = (tmp_path / "parts" / "l-bracket.md").read_text(encoding="utf-8")
