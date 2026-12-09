@@ -8,6 +8,8 @@
 
 ::: mod3l.core.features
 
+::: mod3l.core.gears
+
 ::: mod3l.core.checks
 
 ::: mod3l.core.export
