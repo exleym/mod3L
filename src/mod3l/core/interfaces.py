@@ -16,8 +16,9 @@ part's face clamp it into heat-set inserts in the hub's lugs, so the part that w
     └───▽─┘──▽─┘───┘  ← (bed face)   └────────┘
 
 Sizes keep the same shape and scale the lug count and diameters: S = 3 lugs, M = 4,
-L = 6, all on one insert. Mating parts must agree on size, so the dimensions are a fixed
-table of round numbers. ``insert`` picks the hardware from ``printing.INSERTS``, and
+L = 6, all on one screw size. Mating parts must agree on size, so the dimensions are a fixed
+table of round numbers. ``thread`` picks the screws, and the project's heat-set insert
+for that thread comes from ``printing.INSERTS``;
 validation checks it fits in the lugs.
 
 Frame: the interface axis is +Z, lug 0 is centred on +X, and the lugs are symmetric
@@ -47,7 +48,7 @@ from build123d import (
     offset,
 )
 
-from mod3l.core.printing import PRINTER, Fit, Screw, fit, hole_d, insert, screw
+from mod3l.core.printing import PRINTER, Fit, Screw, fit, heat_set_insert, hole_d, screw
 
 #: Fillet on every lug corner (mm). Lug roots are the stress raisers, and the nozzle can't
 #: print a sharp inside corner anyway.
@@ -78,19 +79,19 @@ class DriveInterface:
 
     size: str = "medium"
     """Interface size: "small" (3 lugs), "medium" (4) or "large" (6)."""
-    insert: str = "M3"
-    """Heat-set insert in the hub (key into ``printing.INSERTS``); its thread sets the screws."""
+    thread: str = "M3"
+    """Screw thread; the hub takes the project's heat-set insert for it (``printing.INSERTS``)."""
 
     def __post_init__(self) -> None:
         if self.size not in SIZES:
             raise ValueError(f"interface size must be one of {sorted(SIZES)}, got {self.size!r}")
-        ins = insert(self.insert)  # KeyError for an unknown insert
+        ins = heat_set_insert(self.thread)  # KeyError if none is defined
         s, wall = self.spec, ins.wall
         r_b = s.bolt_circle_d / 2
         around = min(r_b * math.sin(math.pi / (2 * s.lugs)), s.lug_d / 2 - r_b)
         if around - ins.hole_d / 2 < wall:
             raise ValueError(
-                f"{self.size} interface: insert {ins.name!r} (Ø{ins.hole_d}) leaves "
+                f"{self.size} interface: the {ins.thread} insert (Ø{ins.hole_d}) leaves "
                 f"{around - ins.hole_d / 2:.2f} mm of lug around it (insert wants ≥ {wall:.2f})"
             )
 
@@ -100,7 +101,7 @@ class DriveInterface:
 
     @property
     def screw(self) -> Screw:
-        return screw(insert(self.insert).thread)
+        return screw(self.thread)
 
     @property
     def lug_r(self) -> float:
@@ -165,7 +166,7 @@ class DriveInterface:
 
     def insert_holes(self) -> Part:
         """Cutter for the insert holes, opening at the boss top (Z = ``boss_h``)."""
-        ins, r_b = insert(self.insert), self.spec.bolt_circle_d / 2
+        ins, r_b = heat_set_insert(self.thread), self.spec.bolt_circle_d / 2
         top = self.boss_h
         cut = Part()
         for a in self.bolt_angles():

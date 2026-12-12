@@ -20,7 +20,7 @@ from build123d import Align, Cylinder, GeomType, Part, Pos, Rot, chamfer
 from mod3l.core.assembly import Component, assembly
 from mod3l.core.gears import SpurGear
 from mod3l.core.interfaces import SIZES, DriveInterface
-from mod3l.core.printing import Fit, hole_d, insert
+from mod3l.core.printing import Fit, heat_set_insert, hole_d
 from mod3l.core.registry import part
 
 SHOULDER = 4.0
@@ -31,25 +31,25 @@ SHOULDER = 4.0
 class DriveHubParams:
     size: str = "medium"
     """Interface size: "small" (3 lugs), "medium" (4) or "large" (6)."""
-    insert: str = "M3"
-    """Heat-set insert in each lug (``printing.INSERTS``)."""
+    thread: str = "M3"
+    """Screw thread; each lug takes the project's heat-set insert for it."""
     bore: float = 5.0
     """Shaft diameter through the hub (mm), 0 for none."""
     bore_fit: str = "snug"
     """Fit class of the bore on its shaft."""
 
     def __post_init__(self) -> None:
-        iface = self.interface  # validates size and insert
+        iface = self.interface  # validates size and thread
         Fit(self.bore_fit)
         r_b = iface.spec.bolt_circle_d / 2
-        ins = insert(self.insert)
+        ins = heat_set_insert(self.thread)
         limit = r_b - ins.hole_d / 2 - ins.wall
         if self.bore < 0 or hole_d(self.bore, self.bore_fit) / 2 > limit:
             raise ValueError(f"bore {self.bore} must be within 0–{2 * limit:.1f} for {self.size}")
 
     @property
     def interface(self) -> DriveInterface:
-        return DriveInterface(self.size, self.insert)
+        return DriveInterface(self.size, self.thread)
 
     @property
     def flange_d(self) -> float:
@@ -58,7 +58,7 @@ class DriveHubParams:
     @property
     def flange_t(self) -> float:
         """Insert hole depth below the boss plus the insert's floor wall, up to a whole mm."""
-        ins = insert(self.insert)
+        ins = heat_set_insert(self.thread)
         need = ins.depth - self.interface.boss_h + ins.wall
         return float(math.ceil(need))
 

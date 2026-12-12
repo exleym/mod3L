@@ -9,7 +9,7 @@ from mod3l.core import get
 from mod3l.core.assembly import get_assembly
 from mod3l.core.gears import SpurGear
 from mod3l.core.interfaces import SIZES, DriveInterface
-from mod3l.core.printing import INSERTS, Fit, HeatSetInsert, fit, insert, screw
+from mod3l.core.printing import INSERTS, Fit, HeatSetInsert, fit, heat_set_insert, screw
 from mod3l.parts.drive_hub import DriveHubParams, GearOnHubParams
 from mod3l.testing import has_cylinder
 
@@ -21,14 +21,15 @@ def test_every_size_takes_the_stock_insert():
 
 @pytest.mark.parametrize("hole_d, wall", [(6.0, 2.0), (4.0, 3.0)], ids=["fat", "thick-wall"])
 def test_insert_without_room_for_its_wall_is_rejected(monkeypatch, hole_d, wall):
-    monkeypatch.setitem(INSERTS, "x", HeatSetInsert("x", "M3", hole_d, 6.5, wall))
+    # Swapping the project's M3 insert is a one-row change; the interface follows it.
+    monkeypatch.setitem(INSERTS, "M3", HeatSetInsert("M3", hole_d, 6.5, wall))
     with pytest.raises(ValueError, match="lug around it"):
-        DriveInterface("small", "x")
+        DriveInterface("small", "M3")
 
 
 def test_hub_insert_holes_have_the_inserts_size_and_depth():
     p = DriveHubParams(size="small")
-    hub, ins, iface = get("drive-hub").build(p), insert("M3"), p.interface
+    hub, ins, iface = get("drive-hub").build(p), heat_set_insert("M3"), p.interface
     assert has_cylinder(hub, ins.hole_d / 2)
     r_b, top = iface.spec.bolt_circle_d / 2, p.flange_t + iface.boss_h
     assert not hub.is_inside(Vector(r_b, 0, top - ins.depth + 0.1))  # hole

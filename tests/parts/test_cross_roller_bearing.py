@@ -5,7 +5,7 @@ import pytest
 from build123d import Align, Cylinder, Pos, Vector
 
 from mod3l.core.assembly import get_assembly
-from mod3l.core.printing import Fit, fit, hole_d, screw
+from mod3l.core.printing import Fit, fit, heat_set_insert, hole_d
 from mod3l.core.registry import get
 from mod3l.parts.cross_roller_bearing import (
     LIP_H,
@@ -253,11 +253,17 @@ def test_inner_halves_seat_on_each_other(assembled):
 
 
 def test_inserts_present_on_both_faces():
-    p = CrossRollerBearingParams()
-    r = screw(p.screw).insert_d / 2
+    p, ins = CrossRollerBearingParams(), heat_set_insert("M3")
+    r = ins.hole_d / 2
+    inner = INNER_BOTTOM.build(p)
     assert has_cylinder(OUTER.build(p), r)
-    assert has_cylinder(INNER_BOTTOM.build(p), r)
+    assert has_cylinder(inner, r)
     assert not has_cylinder(OUTER.build(outer_holes=0), r)
+    # The inner insert sits wholly in the thickened flange, with its wall above it.
+    assert p.inner_flange_t >= ins.depth + ins.wall
+    x = p.inner_hole_circle / 2
+    assert not inner.is_inside(Vector(x, 0, ins.depth - 0.1))
+    assert inner.is_inside(Vector(x, 0, ins.depth + ins.wall - 0.1))
 
 
 def test_glue_lip_fits_recess_without_interference(assembled):
@@ -339,7 +345,7 @@ def test_plain_bore_and_od_are_chamfered_on_both_faces(z):
 
 
 def test_plain_has_no_mounting_holes():
-    r = screw("M3").insert_d / 2
+    r = heat_set_insert("M3").hole_d / 2
     assert not has_cylinder(PLAIN_OUTER.build(), r)
     assert not has_cylinder(PLAIN_INNER_BOTTOM.build(), r)
 

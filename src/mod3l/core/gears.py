@@ -109,8 +109,8 @@ class Gear(ABC):
     interface: str = ""
     """Drive interface socket ("small", "medium" or "large"; "" for none): a lug pocket
     in the top face with countersunk screws from the bed face. See ``core.interfaces``."""
-    interface_insert: str = "M3"
-    """Heat-set insert the mating hub uses (``printing.INSERTS``); sets the screw size."""
+    interface_thread: str = "M3"
+    """Screw thread of the interface's countersunk screws (the hub holds matching inserts)."""
 
     def __post_init__(self) -> None:
         name = type(self).__name__
@@ -151,7 +151,7 @@ class Gear(ABC):
     @property
     def drive(self) -> DriveInterface | None:
         """The drive interface this gear's socket takes, if any."""
-        return DriveInterface(self.interface, self.interface_insert) if self.interface else None
+        return DriveInterface(self.interface, self.interface_thread) if self.interface else None
 
     def _check_interface(self, name: str) -> None:
         iface = self.drive

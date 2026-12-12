@@ -21,7 +21,8 @@ All numbers come from `mod3l.core.printing` — `PRINTER` (nozzle, layer, build 
   foot and looks better.
 - **Strength:** layers are weak in tension along Z. Orient so loads run along layers;
   add gussets/fillets at inside corners that carry load.
-- **Hardware:** heat-set inserts (`insert_d`, `insert_depth`) for anything reassembled;
+- **Hardware:** heat-set inserts (`heat_set_insert(thread)`: `hole_d`, `depth`, `wall`;
+  never hard-code insert sizes) for anything reassembled;
   nut traps for one-off clamping; self-tap (`tap_d`) only for low-cycle joints.
 - **Mating parts:** model both nominal and use `fit()` on the *one* part that gets the
   clearance (usually the hole). Write a test that asserts the clearance exists.

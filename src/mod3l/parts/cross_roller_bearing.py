@@ -75,7 +75,7 @@ from build123d import *
 from mod3l.core import part
 from mod3l.core.assembly import Component, assembly
 from mod3l.core.features import clearance_label
-from mod3l.core.printing import PRINTER, Fit, fit, hole_d, screw
+from mod3l.core.printing import PRINTER, Fit, fit, heat_set_insert, hole_d, screw
 
 #: Engraved label font size: bold at 5.5 mm keeps strokes >= 0.6 mm (see tolerance gauge).
 LABEL_H = 5.5
@@ -432,7 +432,7 @@ class RacewayBearingParams:
     def raceway(self) -> Raceway:
         pd = pitch_d(self.roller_count, self.roller_d, self.roller_length, self.roller_slack)
         h = Raceway(0, self.roller_d, self.clearance, 0).h
-        return Raceway(pd, self.roller_d, self.clearance, self.height / 2 - h)
+        return Raceway(pd, self.roller_d, self.clearance, self.z_c - h)
 
     @property
     def gap(self) -> float:
@@ -472,15 +472,16 @@ class RacewayBearingParams:
 class CrossRollerBearingParams(RacewayBearingParams):
     od: float = 65.0
     """Outside diameter of both flanges and the outer race (mm)."""
-    height: float = 22.0
+    height: float = 28.0
     """Overall height, flange face to flange face (mm)."""
     flange_t: float = 3.0
-    """Flange thickness (mm)."""
+    """Flange thickness (mm). The inner race's flange is thickened to hold its inserts
+    whole (see ``inner_flange_t``)."""
     screw: str = "M3"
-    """Heat-set insert size for the mounting holes."""
+    """Thread of the mounting screws; holes take the project's heat-set insert for it."""
     inner_holes: int = 4
     """Inserts in the bottom face (inner race). 0 disables."""
-    inner_hole_circle: float = 32.0
+    inner_hole_circle: float = 36.0
     """Diameter of the inner insert circle (mm)."""
     outer_holes: int = 8
     """Inserts in the top face (outer race). 0 disables."""
@@ -507,8 +508,8 @@ class CrossRollerBearingParams(RacewayBearingParams):
         """Why an insert circle doesn't fit in solid material, or ``None`` if it does."""
         if holes < 0:
             return "hole count must be >= 0"
-        s = screw(self.screw)
-        rr, depth, mw = s.insert_d / 2, s.insert_depth, PRINTER.min_wall
+        ins = heat_set_insert(self.screw)
+        rr, depth, mw = ins.hole_d / 2, ins.depth, ins.wall
         rw, zc = self.raceway, self.z_c
         if holes > 1 and 2 * r_c * math.sin(math.pi / holes) < 2 * rr + mw:
             return f"{holes} holes too close together"
@@ -517,13 +518,13 @@ class CrossRollerBearingParams(RacewayBearingParams):
             r_in = r_c - rr  # closest point to the channel's upper outer face
             face = zc + (rw.r + rw.h - r_in) if r_in < rw.r + rw.h else -math.inf
             cover = (self.height - depth) - face
-        else:  # into the bottom face, under the inner race
-            lo, hi = self.bore_d / 2 + mw + rr, rw.r - self.gap / 2 - mw - rr
-            r_out = r_c + rr
-            face = zc - (r_out - (rw.r - rw.h)) if r_out > rw.r - rw.h else math.inf
-            cover = face - depth
+            where = "race"
+        else:  # into the bottom face: wholly inside the thickened inner flange
+            lo, hi = self.bore_d / 2 + mw + rr, self.od / 2 - mw - rr
+            cover = math.inf
+            where = "flange"
         if not lo <= r_c <= hi:
-            return f"circle must be Ø{2 * lo:.1f}–Ø{2 * hi:.1f} to stay in the race"
+            return f"circle must be Ø{2 * lo:.1f}–Ø{2 * hi:.1f} to stay in the {where}"
         if cover < math.sqrt(2) * mw:
             return f"insert would come within {cover / math.sqrt(2):.2f} mm of the channel"
         return None
@@ -532,7 +533,20 @@ class CrossRollerBearingParams(RacewayBearingParams):
     def land(self) -> float:
         """Race material between the channel's top/bottom corner and the flange gap (mm)."""
         h = Raceway(0, self.roller_d, self.clearance, 0).h
-        return self.z_c - h - self.flange_t - self.gap
+        return self.z_c - h - self.inner_flange_t - self.gap
+
+    @property
+    def inner_flange_t(self) -> float:
+        """Inner (bottom) flange thickness: holds the inserts and their floor wall (mm)."""
+        if not self.inner_holes:
+            return self.flange_t
+        ins = heat_set_insert(self.screw)
+        return max(self.flange_t, ins.depth + ins.wall)
+
+    @property
+    def z_c(self) -> float:
+        """Channel centre height: midway between the two flanges' inner faces."""
+        return (self.inner_flange_t + self.height - self.flange_t) / 2
 
     @property
     def outer_flange_id(self) -> float:
@@ -581,21 +595,21 @@ BEARING_VARIANTS = {
         "bore": 35.0,
         "od": 75.0,
         "inner_hole_circle": 44.0,
-        "outer_hole_circle": 64.0,
+        "outer_hole_circle": 66.0,
     },
     "r14": {
         "roller_count": 14,
         "bore": 20.0,
         "od": 60.0,
-        "inner_hole_circle": 28.0,
-        "outer_hole_circle": 50.0,
+        "inner_hole_circle": 30.0,
+        "outer_hole_circle": 51.0,
     },
     "r12": {
         "roller_count": 12,
         "bore": 15.0,
         "od": 55.0,
         "inner_hole_circle": 24.0,
-        "outer_hole_circle": 44.0,
+        "outer_hole_circle": 46.0,
     },
 }
 
@@ -685,7 +699,7 @@ def _rollers(p: RacewayBearingParams) -> list[Component]:
 
 def _flanged_inner(p: CrossRollerBearingParams) -> tuple[Part, Part]:
     rw, b = p.raceway, p.bore_d / 2
-    section = _chamfered_rect(b, p.od / 2, 0, p.flange_t, "il ol")
+    section = _chamfered_rect(b, p.od / 2, 0, p.inner_flange_t, "il ol")
     section += _chamfered_rect(b, rw.r - p.gap / 2, 0, p.inner_top_z)
     return _inner_halves(p, section)
 
@@ -700,10 +714,8 @@ def _flanged_inner(p: CrossRollerBearingParams) -> tuple[Part, Part]:
 def build_inner_bottom(p: CrossRollerBearingParams) -> Part:
     half, _ = _flanged_inner(p)
     if p.inner_holes:
-        s = screw(p.screw)
-        half -= _insert_holes(
-            p.inner_holes, p.inner_hole_circle / 2, 0, -1, s.insert_depth, s.insert_d
-        )
+        ins = heat_set_insert(p.screw)
+        half -= _insert_holes(p.inner_holes, p.inner_hole_circle / 2, 0, -1, ins.depth, ins.hole_d)
     return half
 
 
@@ -728,18 +740,18 @@ def build_inner_top(p: CrossRollerBearingParams) -> Part:
 )
 def build_outer(p: CrossRollerBearingParams) -> Part:
     rw = p.raceway
-    section = _chamfered_rect(rw.r + p.gap / 2, p.od / 2, p.flange_t + p.gap, p.height, "oh")
+    section = _chamfered_rect(rw.r + p.gap / 2, p.od / 2, p.inner_flange_t + p.gap, p.height, "oh")
     section += _chamfered_rect(
         p.outer_flange_id / 2, p.od / 2, p.height - p.flange_t, p.height, "ih oh"
     )
     section -= rw.channel(p.z_c)
     outer = _revolve(section)
     if p.outer_holes:
-        s = screw(p.screw)
-        z0 = p.height - s.insert_depth
+        ins = heat_set_insert(p.screw)
+        z0 = p.height - ins.depth
         phase = 180 / p.outer_holes  # between the inner holes' angles
         outer -= _insert_holes(
-            p.outer_holes, p.outer_hole_circle / 2, phase, z0, s.insert_depth, s.insert_d
+            p.outer_holes, p.outer_hole_circle / 2, phase, z0, ins.depth, ins.hole_d
         )
     return _flip(p.height) * outer
 
