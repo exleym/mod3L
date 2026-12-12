@@ -84,14 +84,15 @@ class Screw:
     nut_h: float
     insert_d: float  # heat-set insert hole (typical short insert)
     insert_depth: float
+    csk_head_d: float  # countersunk (ISO 10642, 90°) head diameter
 
 
 SCREWS: dict[str, Screw] = {
-    "M2": Screw("M2", 2.0, 2.4, 1.7, 3.8, 2.0, 4.0, 1.6, 3.2, 3.0),
-    "M2.5": Screw("M2.5", 2.5, 2.9, 2.1, 4.5, 2.5, 5.0, 2.0, 3.6, 4.0),
-    "M3": Screw("M3", 3.0, 3.4, 2.6, 5.5, 3.0, 5.5, 2.4, 4.2, 5.0),
-    "M4": Screw("M4", 4.0, 4.5, 3.5, 7.0, 4.0, 7.0, 3.2, 5.6, 6.0),
-    "M5": Screw("M5", 5.0, 5.5, 4.4, 8.5, 5.0, 8.0, 4.0, 6.4, 7.0),
+    "M2": Screw("M2", 2.0, 2.4, 1.7, 3.8, 2.0, 4.0, 1.6, 3.2, 3.0, 4.4),
+    "M2.5": Screw("M2.5", 2.5, 2.9, 2.1, 4.5, 2.5, 5.0, 2.0, 3.6, 4.0, 5.5),
+    "M3": Screw("M3", 3.0, 3.4, 2.6, 5.5, 3.0, 5.5, 2.4, 4.2, 5.0, 6.72),
+    "M4": Screw("M4", 4.0, 4.5, 3.5, 7.0, 4.0, 7.0, 3.2, 5.6, 6.0, 8.96),
+    "M5": Screw("M5", 5.0, 5.5, 4.4, 8.5, 5.0, 8.0, 4.0, 6.4, 7.0, 11.2),
 }
 
 
@@ -100,3 +101,28 @@ def screw(size: str) -> Screw:
         return SCREWS[size]
     except KeyError:
         raise KeyError(f"Unknown screw {size!r}; known: {', '.join(SCREWS)}") from None
+
+
+@dataclass(frozen=True)
+class HeatSetInsert:
+    """A heat-set insert and the blind hole modelled for it."""
+
+    name: str
+    thread: str  # screw size it takes (key into ``SCREWS``)
+    hole_d: float  # modelled hole diameter
+    depth: float  # blind hole depth: insert length plus room for displaced plastic
+
+
+#: Heat-set inserts by name. Add a row to try another insert; parts take the name as a param.
+#: "M3": the user's stock insert, 4.0 mm hole × 6.5 mm blind depth (given 2026-12-12; not
+#: yet print-verified).
+INSERTS: dict[str, HeatSetInsert] = {
+    "M3": HeatSetInsert("M3", "M3", 4.0, 6.5),
+}
+
+
+def insert(name: str) -> HeatSetInsert:
+    try:
+        return INSERTS[name]
+    except KeyError:
+        raise KeyError(f"Unknown insert {name!r}; known: {', '.join(INSERTS)}") from None
