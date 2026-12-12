@@ -51,6 +51,7 @@ from build123d import (
     revolve,
 )
 
+from mod3l.core.interfaces import DriveInterface
 from mod3l.core.printing import PRINTER, Fit, fit, hole_d
 
 #: Basic rack (ISO 53 profile A), in units of the normal module.
@@ -105,6 +106,11 @@ class Gear(ABC):
     chamfer: float = 0.5
     """45° chamfer on the tooth tips at both faces (mm), 0 for none. Breaks the sharp
     corners and keeps the first layer's elephant's foot out of the mesh."""
+    interface: str = ""
+    """Drive interface socket ("small", "medium" or "large"; "" for none): a lug pocket
+    in the top face with countersunk screws from the bed face. See ``core.interfaces``."""
+    interface_thread: str = "M3"
+    """Screw thread of the interface's countersunk screws (the hub holds matching inserts)."""
 
     def __post_init__(self) -> None:
         name = type(self).__name__
@@ -139,6 +145,33 @@ class Gear(ABC):
                 f"{name}: teeth are {tip:.2f} mm wide at the tip (pointed; need ≥ "
                 f"{PRINTER.nozzle}); reduce profile_shift or pressure_angle"
             )
+        if self.interface:
+            self._check_interface(name)
+
+    @property
+    def drive(self) -> DriveInterface | None:
+        """The drive interface this gear's socket takes, if any."""
+        return DriveInterface(self.interface, self.interface_thread) if self.interface else None
+
+    def _check_interface(self, name: str) -> None:
+        iface = self.drive
+        assert iface is not None
+        rim = self.root_d / 2 - iface.socket_r
+        if rim < 2 * PRINTER.min_wall:
+            raise ValueError(
+                f"{name}: {self.interface} interface (Ø{2 * iface.socket_r:.1f}) leaves a "
+                f"{rim:.2f} mm rim under the teeth; use more teeth, a bigger module or a "
+                "smaller interface"
+            )
+        floor = self.face_width - iface.spec.depth
+        if floor < iface.min_floor():
+            raise ValueError(
+                f"{name}: face_width {self.face_width} leaves a {floor:.2f} mm floor under "
+                f"the {self.interface} socket (need ≥ {iface.min_floor():.2f} for countersinks)"
+            )
+        r_b = iface.spec.bolt_circle_d / 2
+        if self.bore_d / 2 > r_b - iface.countersink_r - 2 * PRINTER.min_wall:
+            raise ValueError(f"{name}: bore Ø{self.bore_d:.2f} runs into the interface screws")
 
     @classmethod
     def from_pitch_diameter(cls, pitch_d: float, n_teeth: int, **params: object) -> Self:
@@ -314,12 +347,14 @@ class Gear(ABC):
         """Turn the transverse section into the toothed solid from Z=0 to ``face_width``."""
 
     def build(self) -> Part:
-        """The printable gear: teeth, tip chamfers and bore, resting on Z=0."""
+        """The printable gear: teeth, tip chamfers, bore and interface socket, on Z=0."""
         body = self._extrude(self.profile())
         if self.chamfer > 0:
             body &= self._chamfer_envelope()
         if self.bore > 0:
             body -= Pos(0, 0, self.face_width / 2) * Cylinder(self.bore_d / 2, self.face_width + 2)
+        if self.drive is not None:
+            body -= self.drive.socket(self.face_width)
         return body
 
     def _chamfer_envelope(self) -> Part:

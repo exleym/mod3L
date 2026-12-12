@@ -44,8 +44,13 @@ variants to check the small-hole end, where printed holes shrink the most.
 
 ## Hardware
 
-`SCREWS` holds metric clearance, tap, head, nut, and heat-set insert sizes for M2–M5.
-Check `insert_d` against the inserts you actually buy, since they vary by brand.
+`SCREWS` holds metric clearance, tap, head, nut and countersunk-head sizes for M2–M5.
+
+`INSERTS` is the one place heat-set insert geometry lives: one row per thread, giving the
+hole diameter, blind depth and the minimum plastic wall around it. Every part asks for
+`heat_set_insert("M3")`, so switching insert brand or length for the project means editing
+one row. Parts that hold inserts (the drive hub, the flanged bearing's flanges) size
+themselves from it, and validation reports any part the new insert no longer fits.
 
 ## Printability checks
 

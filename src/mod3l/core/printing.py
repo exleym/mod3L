@@ -82,16 +82,15 @@ class Screw:
     head_h: float
     nut_af: float  # hex nut across-flats
     nut_h: float
-    insert_d: float  # heat-set insert hole (typical short insert)
-    insert_depth: float
+    csk_head_d: float  # countersunk (ISO 10642, 90°) head diameter
 
 
 SCREWS: dict[str, Screw] = {
-    "M2": Screw("M2", 2.0, 2.4, 1.7, 3.8, 2.0, 4.0, 1.6, 3.2, 3.0),
-    "M2.5": Screw("M2.5", 2.5, 2.9, 2.1, 4.5, 2.5, 5.0, 2.0, 3.6, 4.0),
-    "M3": Screw("M3", 3.0, 3.4, 2.6, 5.5, 3.0, 5.5, 2.4, 4.2, 5.0),
-    "M4": Screw("M4", 4.0, 4.5, 3.5, 7.0, 4.0, 7.0, 3.2, 5.6, 6.0),
-    "M5": Screw("M5", 5.0, 5.5, 4.4, 8.5, 5.0, 8.0, 4.0, 6.4, 7.0),
+    "M2": Screw("M2", 2.0, 2.4, 1.7, 3.8, 2.0, 4.0, 1.6, 4.4),
+    "M2.5": Screw("M2.5", 2.5, 2.9, 2.1, 4.5, 2.5, 5.0, 2.0, 5.5),
+    "M3": Screw("M3", 3.0, 3.4, 2.6, 5.5, 3.0, 5.5, 2.4, 6.72),
+    "M4": Screw("M4", 4.0, 4.5, 3.5, 7.0, 4.0, 7.0, 3.2, 8.96),
+    "M5": Screw("M5", 5.0, 5.5, 4.4, 8.5, 5.0, 8.0, 4.0, 11.2),
 }
 
 
@@ -100,3 +99,32 @@ def screw(size: str) -> Screw:
         return SCREWS[size]
     except KeyError:
         raise KeyError(f"Unknown screw {size!r}; known: {', '.join(SCREWS)}") from None
+
+
+@dataclass(frozen=True)
+class HeatSetInsert:
+    """The heat-set insert the project uses for one thread size, and the hole modelled for it."""
+
+    thread: str  # screw size it takes (key into ``SCREWS``)
+    hole_d: float  # modelled hole diameter
+    depth: float  # blind hole depth: insert length plus room for displaced plastic
+    wall: float  # minimum plastic around the hole (sides and floor); the insert spreads it
+
+
+#: The one place insert geometry lives: every part asks for ``heat_set_insert(thread)``.
+#: Switching insert brand or length for the project means editing a row here.
+#: M3: 4.0 mm hole × 6.5 mm blind depth, 2 mm minimum wall (the user's stock insert;
+#: starting values given 2026-12-12, not yet print-verified).
+INSERTS: dict[str, HeatSetInsert] = {
+    "M3": HeatSetInsert("M3", hole_d=4.0, depth=6.5, wall=2.0),
+}
+
+
+def heat_set_insert(thread: str) -> HeatSetInsert:
+    """The project's heat-set insert for a thread size (e.g. "M3")."""
+    try:
+        return INSERTS[thread]
+    except KeyError:
+        raise KeyError(
+            f"No heat-set insert defined for {thread!r}; known: {', '.join(INSERTS)}"
+        ) from None
