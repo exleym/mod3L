@@ -111,13 +111,14 @@ class HeatSetInsert:
     thread: str  # screw size it takes (key into ``SCREWS``)
     hole_d: float  # modelled hole diameter
     depth: float  # blind hole depth: insert length plus room for displaced plastic
+    wall: float  # minimum plastic around the hole (sides and floor); the insert spreads it
 
 
 #: Heat-set inserts by name. Add a row to try another insert; parts take the name as a param.
-#: "M3": the user's stock insert, 4.0 mm hole × 6.5 mm blind depth (given 2026-12-12; not
-#: yet print-verified).
+#: "M3": the user's stock insert, 4.0 mm hole × 6.5 mm blind depth, 2 mm minimum wall
+#: (given 2026-12-12 as starting values; not yet print-verified).
 INSERTS: dict[str, HeatSetInsert] = {
-    "M3": HeatSetInsert("M3", "M3", 4.0, 6.5),
+    "M3": HeatSetInsert("M3", "M3", 4.0, 6.5, 2.0),
 }
 
 

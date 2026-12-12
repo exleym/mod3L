@@ -19,10 +19,11 @@ def test_every_size_takes_the_stock_insert():
         DriveInterface(size, "M3")
 
 
-def test_oversized_insert_is_rejected(monkeypatch):
-    monkeypatch.setitem(INSERTS, "fat", HeatSetInsert("fat", "M3", 6.0, 6.5))
+@pytest.mark.parametrize("hole_d, wall", [(6.0, 2.0), (4.0, 3.0)], ids=["fat", "thick-wall"])
+def test_insert_without_room_for_its_wall_is_rejected(monkeypatch, hole_d, wall):
+    monkeypatch.setitem(INSERTS, "x", HeatSetInsert("x", "M3", hole_d, 6.5, wall))
     with pytest.raises(ValueError, match="lug around it"):
-        DriveInterface("large", "fat")
+        DriveInterface("small", "x")
 
 
 def test_hub_insert_holes_have_the_inserts_size_and_depth():
@@ -31,7 +32,7 @@ def test_hub_insert_holes_have_the_inserts_size_and_depth():
     assert has_cylinder(hub, ins.hole_d / 2)
     r_b, top = iface.spec.bolt_circle_d / 2, p.flange_t + iface.boss_h
     assert not hub.is_inside(Vector(r_b, 0, top - ins.depth + 0.1))  # hole
-    assert hub.is_inside(Vector(r_b, 0, top - ins.depth - 0.1))  # floor under it
+    assert hub.is_inside(Vector(r_b, 0, top - ins.depth - ins.wall + 0.1))  # floor ≥ wall
 
 
 def test_gear_seats_on_shoulder_with_boss_clear_of_pocket_floor():
@@ -47,10 +48,10 @@ def test_gear_seats_on_shoulder_with_boss_clear_of_pocket_floor():
 
 
 def test_gear_socket_has_clearance_holes():
-    g = SpurGear(n_teeth=30, face_width=10, interface="small", bore=0)
+    g = SpurGear(n_teeth=32, face_width=10, interface="small", bore=0)
     shape = g.build()
     assert has_cylinder(shape, screw("M3").clearance_d / 2)
-    assert shape.volume < SpurGear(n_teeth=30, face_width=10, bore=0).build().volume
+    assert shape.volume < SpurGear(n_teeth=32, face_width=10, bore=0).build().volume
 
 
 @pytest.mark.parametrize(
@@ -58,8 +59,8 @@ def test_gear_socket_has_clearance_holes():
     [
         {"interface": "huge"},
         {"interface": "large", "n_teeth": 20},  # socket wider than the root allows
-        {"interface": "large", "n_teeth": 30, "face_width": 7},  # no floor for countersinks
-        {"interface": "small", "n_teeth": 30, "bore": 8},  # bore into the screws
+        {"interface": "large", "n_teeth": 32, "face_width": 7},  # no floor for countersinks
+        {"interface": "small", "n_teeth": 32, "bore": 9},  # bore into the screws
     ],
 )
 def test_gear_rejects_interfaces_that_do_not_fit(bad):

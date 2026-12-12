@@ -66,9 +66,9 @@ class _Size:
 
 
 SIZES: dict[str, _Size] = {
-    "small": _Size(lugs=3, pilot_d=8.0, bolt_circle_d=16.0, lug_d=24.0, depth=3.0),
-    "medium": _Size(lugs=4, pilot_d=12.0, bolt_circle_d=20.0, lug_d=28.0, depth=4.0),
-    "large": _Size(lugs=6, pilot_d=20.0, bolt_circle_d=28.0, lug_d=36.0, depth=5.0),
+    "small": _Size(lugs=3, pilot_d=8.0, bolt_circle_d=18.0, lug_d=26.0, depth=3.0),
+    "medium": _Size(lugs=4, pilot_d=12.0, bolt_circle_d=22.0, lug_d=30.0, depth=4.0),
+    "large": _Size(lugs=6, pilot_d=20.0, bolt_circle_d=32.0, lug_d=40.0, depth=5.0),
 }
 
 
@@ -85,13 +85,13 @@ class DriveInterface:
         if self.size not in SIZES:
             raise ValueError(f"interface size must be one of {sorted(SIZES)}, got {self.size!r}")
         ins = insert(self.insert)  # KeyError for an unknown insert
-        s, wall = self.spec, 2 * PRINTER.min_wall
+        s, wall = self.spec, ins.wall
         r_b = s.bolt_circle_d / 2
         around = min(r_b * math.sin(math.pi / (2 * s.lugs)), s.lug_d / 2 - r_b)
         if around - ins.hole_d / 2 < wall:
             raise ValueError(
                 f"{self.size} interface: insert {ins.name!r} (Ø{ins.hole_d}) leaves "
-                f"{around - ins.hole_d / 2:.2f} mm of lug around it (need ≥ {wall:.2f})"
+                f"{around - ins.hole_d / 2:.2f} mm of lug around it (insert wants ≥ {wall:.2f})"
             )
 
     @property

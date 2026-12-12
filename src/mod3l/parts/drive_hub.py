@@ -20,7 +20,7 @@ from build123d import Align, Cylinder, GeomType, Part, Pos, Rot, chamfer
 from mod3l.core.assembly import Component, assembly
 from mod3l.core.gears import SpurGear
 from mod3l.core.interfaces import SIZES, DriveInterface
-from mod3l.core.printing import PRINTER, Fit, hole_d, insert
+from mod3l.core.printing import Fit, hole_d, insert
 from mod3l.core.registry import part
 
 SHOULDER = 4.0
@@ -42,7 +42,8 @@ class DriveHubParams:
         iface = self.interface  # validates size and insert
         Fit(self.bore_fit)
         r_b = iface.spec.bolt_circle_d / 2
-        limit = r_b - insert(self.insert).hole_d / 2 - 2 * PRINTER.min_wall
+        ins = insert(self.insert)
+        limit = r_b - ins.hole_d / 2 - ins.wall
         if self.bore < 0 or hole_d(self.bore, self.bore_fit) / 2 > limit:
             raise ValueError(f"bore {self.bore} must be within 0–{2 * limit:.1f} for {self.size}")
 
@@ -56,9 +57,9 @@ class DriveHubParams:
 
     @property
     def flange_t(self) -> float:
-        """Thick enough to hold the insert hole below the boss, rounded up to a whole mm."""
-        iface = self.interface
-        need = insert(self.insert).depth - iface.boss_h + 2 * PRINTER.min_wall
+        """Insert hole depth below the boss plus the insert's floor wall, up to a whole mm."""
+        ins = insert(self.insert)
+        need = ins.depth - self.interface.boss_h + ins.wall
         return float(math.ceil(need))
 
 
@@ -91,7 +92,7 @@ class GearOnHubParams:
             raise ValueError(f"size must be one of {sorted(SIZES)}, got {self.size!r}")
 
     def gear(self) -> SpurGear:
-        return SpurGear(n_teeth=30, face_width=10, interface=self.size)
+        return SpurGear(n_teeth=32, face_width=10, interface=self.size)
 
 
 @assembly(
